@@ -1,6 +1,11 @@
 # TakenPlanner
 
-Windows-app om projecten aan te maken en (terugkerende) taken bij te houden, voor 5 gebruikers.
+Projecten en (terugkerende) taken bijhouden, voor 5 gebruikers. In twee varianten:
+
+- **Windows-app** – installeren met `TakenPlanner-Setup-1.0.0.exe` (zie hieronder).
+- **Online versie** – via de webbrowser, ook op telefoon en tablet (zie *Online versie*).
+
+Beide gebruiken dezelfde accounts, dezelfde terugkeerlogica en hetzelfde gegevensbestand.
 
 ## Installeren
 
@@ -51,14 +56,39 @@ automatisch (binnen 30 seconden). Wachtwoorden worden gehasht opgeslagen (PBKDF2
 
 Back-up maken = dat ene JSON-bestand kopiëren.
 
+## Online versie
+
+De webversie (`src/TakenPlanner.Web`) is een kleine webserver die u zelf online zet. Gebruikers openen
+daarna gewoon `https://uw-domein` in de browser en melden zich aan met hun TakenPlanner-account.
+
+**Optie A – Linux-server/VPS met Docker (aanbevolen):**
+
+```bash
+cp deploy/.env.example deploy/.env      # zet hierin DOMEIN=taken.uwbedrijf.nl
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+Caddy regelt automatisch een HTTPS-certificaat. De gegevens staan in het Docker-volume `takenplanner-data`.
+
+**Optie B – Windows-server:** gebruik `TakenPlanner.Web-win-x64.zip` en volg `deploy/windows-server.md`.
+
+**Beveiliging:** wachtwoorden gehasht (PBKDF2), sessiecookie HttpOnly/SameSite=Strict, bescherming tegen
+CSRF, blokkade van 5 minuten na 5 mislukte inlogpogingen, beveiligingsheaders (CSP e.d.). Na een
+wachtwoordreset of -wijziging worden bestaande sessies van die gebruiker ongeldig. Gebruik de site
+alleen via HTTPS.
+
+Lokaal uitproberen: `dotnet run --project src/TakenPlanner.Web` en open http://localhost:5000.
+
 ## Zelf bouwen
 
 Op Windows: installeer de .NET 8 SDK en NSIS, en voer `build.cmd` uit.
 Op Linux: .NET 8 SDK (Microsoft-build) en `makensis`, dan `./build.sh`.
-Resultaat: `dist/TakenPlanner-Setup-<versie>.exe`.
+Resultaat: `dist/TakenPlanner-Setup-<versie>.exe`. Online versie: `./build-web.sh` → `dist/TakenPlanner.Web-win-x64.zip`.
 
 Structuur:
 - `src/TakenPlanner.Core` – modellen, terugkeerlogica, opslag, gebruikers (getest)
 - `src/TakenPlanner` – Windows-interface (WinForms)
+- `src/TakenPlanner.Web` – online versie (ASP.NET Core + webpagina in `wwwroot`)
+- `deploy/` – Docker/Caddy-configuratie en handleiding Windows-server
 - `tests/TakenPlanner.Tests` – unittests
 - `installer/TakenPlanner.nsi` – installatiescript

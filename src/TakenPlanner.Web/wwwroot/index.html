@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TakenPlanner</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Aanmelden -->
+  <section id="loginView" class="center-view" hidden>
+    <form id="loginForm" class="card login-card" autocomplete="on">
+      <div class="brand big"><span class="logo">✓</span> TakenPlanner</div>
+      <label>Inlognaam <input name="userName" autocomplete="username" required autofocus></label>
+      <label>Wachtwoord <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" id="loginError" hidden></p>
+      <button class="primary" type="submit">Aanmelden</button>
+    </form>
+  </section>
+
+  <!-- Verplicht eigen wachtwoord kiezen -->
+  <section id="firstPwView" class="center-view" hidden>
+    <form id="firstPwForm" class="card login-card">
+      <div class="brand big"><span class="logo">✓</span> TakenPlanner</div>
+      <p>Welkom <strong id="firstPwName"></strong>. Dit is uw eerste aanmelding (of uw wachtwoord is gereset). Kies een eigen wachtwoord.</p>
+      <label>Nieuw wachtwoord <input name="new1" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Herhaal nieuw wachtwoord <input name="new2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p class="hint">Minimaal 6 tekens.</p>
+      <p class="error" hidden></p>
+      <div class="row-end"><button type="button" class="link" data-action="logout">Afmelden</button><button class="primary" type="submit">Opslaan</button></div>
+    </form>
+  </section>
+
+  <!-- Hoofdscherm -->
+  <section id="appView" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="logo">✓</span> TakenPlanner</div>
+      <div class="counts" id="counts"></div>
+      <div class="menu-wrap">
+        <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false"><span id="meName"></span> ▾</button>
+        <div class="menu" id="menu" hidden>
+          <button data-action="password">Wachtwoord wijzigen</button>
+          <button data-action="users" class="admin-only">Gebruikers beheren</button>
+          <button data-action="logout">Afmelden</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-head"><h2>Projecten</h2><button class="small" id="newProjectBtn">+ Nieuw</button></div>
+        <ul id="projectList" class="project-list"></ul>
+        <label class="check"><input type="checkbox" id="showArchived"> Toon gearchiveerde</label>
+      </aside>
+
+      <main class="main">
+        <div class="project-head">
+          <select id="projectSelect" class="mobile-only" aria-label="Project"></select>
+          <h1 id="projectTitle"></h1>
+          <div class="project-actions" id="projectActions">
+            <button class="small" id="editProjectBtn">Wijzigen</button>
+          </div>
+        </div>
+        <p class="project-desc" id="projectDesc"></p>
+        <div class="toolbar">
+          <button class="primary" id="newTaskBtn">+ Nieuwe taak</button>
+          <select id="filter" aria-label="Filter">
+            <option value="open">Openstaand</option>
+            <option value="due">Te laat en vandaag</option>
+            <option value="week">Komende 7 dagen</option>
+            <option value="closed">Afgerond</option>
+            <option value="all">Alles</option>
+          </select>
+          <label class="check"><input type="checkbox" id="onlyMine"> Alleen mijn taken</label>
+          <input type="search" id="search" placeholder="Zoeken…" aria-label="Zoeken">
+        </div>
+        <table class="tasks">
+          <thead><tr><th>Status</th><th>Datum</th><th>Taak</th><th class="col-project">Project</th><th>Voor</th><th>Herhaling</th><th></th></tr></thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+        <p class="empty" id="emptyMsg" hidden>Geen taken gevonden.</p>
+      </main>
+    </div>
+  </section>
+
+  <!-- Dialogen -->
+  <dialog id="projectDlg">
+    <form method="dialog" class="dlg">
+      <h2 class="dlg-title">Project</h2>
+      <label>Naam <input name="name" required maxlength="200"></label>
+      <label>Omschrijving <textarea name="description" rows="3"></textarea></label>
+      <label class="check edit-only"><input type="checkbox" name="archived"> Gearchiveerd (verbergen in de lijst)</label>
+      <p class="hint edit-only" data-field="info"></p>
+      <p class="error" hidden></p>
+      <div class="row-end">
+        <button type="button" class="danger edit-only" data-action="delete">Verwijderen</button>
+        <span class="spacer"></span>
+        <button type="button" data-action="cancel">Annuleren</button>
+        <button class="primary" value="ok">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="taskDlg">
+    <form method="dialog" class="dlg wide">
+      <h2 class="dlg-title">Taak</h2>
+      <label>Titel <input name="title" required maxlength="300"></label>
+      <label>Omschrijving <textarea name="description" rows="2"></textarea></label>
+      <div class="grid2">
+        <label>Project <select name="projectId" required></select></label>
+        <label>Toegewezen aan <select name="assignedUserId"></select></label>
+        <label><span data-field="dateLabel">Eerste datum</span> <input type="date" name="dueDate" required></label>
+        <label>Terugkeerpatroon
+          <select name="type">
+            <option value="None">Eenmalig</option>
+            <option value="Daily">Dagelijks</option>
+            <option value="Weekly">Wekelijks</option>
+            <option value="Monthly">Maandelijks</option>
+            <option value="Yearly">Jaarlijks</option>
+          </select>
+        </label>
+      </div>
+      <fieldset class="recurring">
+        <div class="inline">Elke <input type="number" name="interval" min="1" max="365" value="1" class="num"> <span data-field="unit">dag</span></div>
+        <div class="weekdays weekly-only" data-field="weekdays"></div>
+        <label class="radio"><input type="radio" name="mode" value="FixedSchedule" checked> Vast schema (vanaf de geplande datum)</label>
+        <label class="radio"><input type="radio" name="mode" value="AfterCompletion"> Opnieuw plannen vanaf de datum van gereedmelding</label>
+        <div class="inline"><label class="check"><input type="checkbox" name="hasEnd"> Herhalen tot en met</label> <input type="date" name="endDate" disabled></div>
+      </fieldset>
+      <p class="preview" data-field="preview"></p>
+      <p class="error" hidden></p>
+      <div class="row-end">
+        <button type="button" data-action="cancel">Annuleren</button>
+        <button class="primary" value="ok">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detailDlg">
+    <div class="dlg wide">
+      <div class="detail-head">
+        <h2 data-field="title"></h2>
+        <span class="badge" data-field="badge"></span>
+      </div>
+      <p class="desc" data-field="description"></p>
+      <dl class="facts">
+        <dt>Project</dt><dd data-field="project"></dd>
+        <dt>Toegewezen aan</dt><dd data-field="assigned"></dd>
+        <dt>Datum</dt><dd data-field="due"></dd>
+        <dt>Herhaling</dt><dd data-field="recurrence"></dd>
+      </dl>
+      <div class="row-end wrap">
+        <button class="success" data-action="complete">✔ Gereed melden</button>
+        <button data-action="edit">Wijzigen</button>
+        <button data-action="undo">Gereedmelding terugdraaien</button>
+        <button class="danger" data-action="delete">Verwijderen</button>
+        <span class="spacer"></span>
+        <button data-action="close">Sluiten</button>
+      </div>
+      <h3>Geschiedenis</h3>
+      <ul class="history" data-field="history"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="completeDlg">
+    <form method="dialog" class="dlg">
+      <h2>Gereed melden</h2>
+      <p class="strong" data-field="title"></p>
+      <p class="hint" data-field="info"></p>
+      <label>Gereed op <input type="datetime-local" name="completedAt" required></label>
+      <label>Opmerking <textarea name="note" rows="3"></textarea></label>
+      <p class="hint" data-field="next"></p>
+      <p class="error" hidden></p>
+      <div class="row-end">
+        <button type="button" data-action="cancel">Annuleren</button>
+        <button class="success" value="ok">✔ Gereed melden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pwDlg">
+    <form method="dialog" class="dlg">
+      <h2>Wachtwoord wijzigen</h2>
+      <label>Huidig wachtwoord <input name="old" type="password" autocomplete="current-password" required></label>
+      <label>Nieuw wachtwoord <input name="new1" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Herhaal nieuw wachtwoord <input name="new2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p class="error" hidden></p>
+      <div class="row-end">
+        <button type="button" data-action="cancel">Annuleren</button>
+        <button class="primary" value="ok">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="usersDlg">
+    <div class="dlg wide">
+      <h2>Gebruikers beheren</h2>
+      <p class="hint">Er zijn 5 vaste accounts. Pas de namen aan naar de mensen die met TakenPlanner werken. Na een reset is het wachtwoord <code>welkom</code> en kiest de gebruiker bij aanmelden een nieuw wachtwoord.</p>
+      <table class="users">
+        <thead><tr><th>Inlognaam</th><th>Naam</th><th>Beheerder</th><th>Status</th><th></th></tr></thead>
+        <tbody data-field="rows"></tbody>
+      </table>
+      <p class="error" hidden></p>
+      <div class="row-end"><button data-action="close">Sluiten</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

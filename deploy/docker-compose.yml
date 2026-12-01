@@ -1,0 +1,32 @@
+# Online zetten op een Linux-server (VPS) met automatisch HTTPS-certificaat (Let's Encrypt via Caddy).
+# 1. Zorg dat uw domein (bijv. taken.fairclean.nl) naar het IP-adres van de server wijst.
+# 2. Zet het domein in het bestand .env:   DOMEIN=taken.fairclean.nl
+# 3. Start vanuit de hoofdmap van de repository:  docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  takenplanner:
+    build:
+      context: ..
+      dockerfile: src/TakenPlanner.Web/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - takenplanner-data:/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMEIN=${DOMEIN:?Zet DOMEIN=uw.domein.nl in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - takenplanner
+
+volumes:
+  takenplanner-data:
+  caddy-data:
