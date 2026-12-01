@@ -1,0 +1,10 @@
+TakenPlanner 1.0
+
+Met TakenPlanner houdt u projecten en (terugkerende) taken bij voor maximaal 5 gebruikers.
+
+Na de installatie kunt u zich aanmelden met een van de vijf accounts:
+  gebruiker1 (Beheerder), gebruiker2, gebruiker3, gebruiker4, gebruiker5
+Het startwachtwoord is: welkom
+Bij de eerste aanmelding kiest elke gebruiker een eigen wachtwoord.
+
+De gegevens worden opgeslagen in C:\ProgramData\TakenPlanner (instelbaar via Beheer > Gegevensmap).
