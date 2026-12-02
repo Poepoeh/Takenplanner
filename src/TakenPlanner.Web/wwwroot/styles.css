@@ -102,6 +102,9 @@ tr.Closed td { color: var(--closed); }
 .badge.Upcoming { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
 .task-title { font-weight: 600; }
 .task-sub { color: var(--muted); font-size: .85rem; }
+.task-prev { color: var(--muted); font-size: .8rem; margin-top: .1rem; }
+button.complete-btn { background: transparent; border: 1.5px solid var(--success); color: var(--success); font-weight: 600; }
+button.complete-btn:hover { background: var(--success); color: #fff; }
 td.act { text-align: right; width: 1%; }
 .empty { text-align: center; color: var(--muted); padding: 2rem; }
 
@@ -158,7 +161,7 @@ table.users input[type=text] { min-width: 0; }
   table.tasks tr { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .6rem; padding: .55rem .75rem; position: relative; }
   tr.Overdue { background: var(--overdue-bg) !important; } tr.Today { background: var(--today-bg) !important; }
   table.tasks td { border: 0; padding: .1rem 0; background: none !important; }
-  table.tasks td.col-project, table.tasks td.c-assigned { display: none; }
+  table.tasks td.col-project, table.tasks td.c-assigned, table.tasks td.c-rec { display: none; }
   table.tasks td.act { position: absolute; right: .6rem; top: .55rem; width: auto; }
   table.tasks td.c-status { padding-right: 7rem; }
 }

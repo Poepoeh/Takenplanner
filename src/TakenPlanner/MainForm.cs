@@ -177,7 +177,7 @@ public class MainForm : Form
             Col("Project", "Project", 90),
             Col("Assigned", "Toegewezen aan", 80),
             Col("Recurrence", "Herhaling", 120),
-            Col("Last", "Laatst gereed", 95, "dd-MM-yyyy HH:mm"));
+            Col("Last", "Vorige keer gereed", 95, "dd-MM-yyyy HH:mm"));
         _tasks.CellFormatting += TaskCellFormatting;
 
         _history.Columns.AddRange(

@@ -182,7 +182,7 @@ api.MapPost("/password", async (PasswordRequest req, HttpContext ctx, TaskServic
 api.MapGet("/data", (HttpContext ctx, TaskService svc) =>
 {
     var today = Today();
-    var last = svc.Data.Completions.GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.Max(c => c.CompletedAt));
+    var last = svc.Data.Completions.GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.MaxBy(c => c.CompletedAt)!);
     return new DataDto(
         today,
         MeDto(Me(ctx)),
@@ -191,7 +191,8 @@ api.MapGet("/data", (HttpContext ctx, TaskService svc) =>
         svc.Data.Tasks.OrderBy(t => t.Closed).ThenBy(t => t.DueDate).ThenBy(t => t.Title).Select(t => new TaskDto(
             t.Id, t.ProjectId, t.Title, t.Description, t.AssignedUserId, t.DueDate, t.Recurrence, t.Closed,
             TaskService.StatusOf(t, today).ToString(), t.Recurrence.Describe(),
-            last.TryGetValue(t.Id, out var l) ? l : null)).ToList());
+            last.TryGetValue(t.Id, out var l) ? l.CompletedAt : null,
+            l != null ? svc.UserName(l.CompletedBy) : null)).ToList());
 }).RequireAuthorization();
 
 api.MapGet("/tasks/{id:guid}/history", (Guid id, TaskService svc) =>

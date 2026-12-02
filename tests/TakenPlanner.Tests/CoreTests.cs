@@ -1,5 +1,6 @@
 using TakenPlanner.Core;
 using Xunit;
+using TaskStatus = TakenPlanner.Core.TaskStatus;
 
 namespace TakenPlanner.Tests;
 
@@ -99,6 +100,31 @@ public class ServiceTests : IDisposable
 
         other.UndoLastCompletion(t.Id);
         Assert.Equal(new DateTime(2026, 12, 1), other.Data.Tasks.Single().DueDate);
+    }
+
+    [Fact]
+    public void AfterCompletingRecurringTask_NextAndNewTasksAreOpen()
+    {
+        var s = new TaskService(new DataStore(_dir));
+        var me = s.ActiveUsers[0];
+        var p = s.SaveProject(new Project { Name = "Kantoor" }, me.Id);
+        var today = new DateTime(2026, 12, 2);
+        var rec = s.SaveTask(new TaskItem
+        {
+            ProjectId = p.Id, Title = "Wekelijks", DueDate = today,
+            Recurrence = new Recurrence { Type = RecurrenceType.Weekly }
+        }, me.Id);
+        s.CompleteTask(rec.Id, me.Id, "klaar", today.AddHours(10));
+        var fresh = s.SaveTask(new TaskItem { ProjectId = p.Id, Title = "Nieuw", DueDate = today.AddDays(1) }, me.Id);
+
+        var reloaded = new TaskService(new DataStore(_dir));
+        foreach (var t in reloaded.Data.Tasks)
+        {
+            Assert.False(t.Closed, t.Title);
+            Assert.NotEqual(TaskStatus.Closed, TaskService.StatusOf(t, today));
+        }
+        Assert.Equal(today.AddDays(7), reloaded.Data.Tasks.Single(t => t.Id == rec.Id).DueDate);
+        Assert.Empty(reloaded.History(fresh.Id));
     }
 
     [Fact]

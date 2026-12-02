@@ -7,7 +7,7 @@
   const ALL = "all";
   const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const WEEK_NL = ["ma", "di", "wo", "do", "vr", "za", "zo"];
-  const STATUS_NL = { Overdue: "Te laat", Today: "Vandaag", Upcoming: "Gepland", Closed: "Afgerond" };
+  const STATUS_NL = { Overdue: "Open · te laat", Today: "Open · vandaag", Upcoming: "Open", Closed: "✔ Afgerond" };
 
   const state = {
     me: null, data: null,
@@ -183,13 +183,15 @@
         el("td", { class: "c-status" }, el("span", { class: "badge " + t.status }, STATUS_NL[t.status])),
         el("td", { class: "c-date" }, t.closed ? "—" : fmtShort(t.dueDate)),
         el("td", {}, el("div", { class: "task-title" }, t.title),
-          el("div", { class: "task-sub mobile-only" }, `${projectById(t.projectId)?.name ?? ""} · ${userName(t.assignedUserId)} · ${t.recurrenceText}`)),
+          el("div", { class: "task-sub mobile-only" }, `${projectById(t.projectId)?.name ?? ""} · ${userName(t.assignedUserId)} · ${t.recurrenceText}`),
+          !t.closed && t.lastCompletedAt
+            ? el("div", { class: "task-prev" }, `Vorige keer gereed: ${fmtShort(t.lastCompletedAt)} door ${t.lastCompletedBy}`)
+            : null),
         el("td", { class: "col-project" }, projectById(t.projectId)?.name ?? ""),
         el("td", { class: "c-assigned" }, userName(t.assignedUserId)),
         el("td", { class: "c-rec" }, t.recurrenceText),
         el("td", { class: "act" }, t.closed ? null :
-          el("button", { class: "success small", title: "Gereed melden", onclick: e => { e.stopPropagation(); openComplete(t.id); } }, "✔ Gereed")));
-      $$(".c-rec", tr).forEach(td => td.classList.toggle("col-project", true));
+          el("button", { class: "complete-btn small", title: "Deze taak nu gereed melden", onclick: e => { e.stopPropagation(); openComplete(t.id); } }, "Gereed melden")));
       body.append(tr);
     }
   }
@@ -364,7 +366,12 @@
     field(dlg, "description").textContent = t.description;
     field(dlg, "project").textContent = projectById(t.projectId)?.name ?? "";
     field(dlg, "assigned").textContent = userName(t.assignedUserId);
-    field(dlg, "due").textContent = t.closed ? "Afgerond" : fmtLong(t.dueDate);
+    field(dlg, "due").textContent = t.closed ? "—" : fmtLong(t.dueDate);
+    field(dlg, "state").textContent = t.closed
+      ? "Afgerond"
+      : t.lastCompletedAt
+        ? `Open — vorige keer gereed gemeld op ${fmtDateTime(t.lastCompletedAt)} door ${t.lastCompletedBy}`
+        : "Open — nog niet gereed gemeld";
     field(dlg, "recurrence").textContent = t.recurrenceText;
     $("[data-action=complete]", dlg).hidden = t.closed;
     const hist = field(dlg, "history");

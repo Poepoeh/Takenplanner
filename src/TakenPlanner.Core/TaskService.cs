@@ -233,10 +233,10 @@ public class TaskService
 
     public static string StatusText(TaskStatus s) => s switch
     {
-        TaskStatus.Overdue => "Te laat",
-        TaskStatus.Today => "Vandaag",
-        TaskStatus.Upcoming => "Gepland",
-        TaskStatus.Closed => "Afgerond",
+        TaskStatus.Overdue => "Open · te laat",
+        TaskStatus.Today => "Open · vandaag",
+        TaskStatus.Upcoming => "Open",
+        TaskStatus.Closed => "✔ Afgerond",
         _ => ""
     };
 }
