@@ -79,6 +79,18 @@ alleen via HTTPS.
 
 Lokaal uitproberen: `dotnet run --project src/TakenPlanner.Web` en open http://localhost:5000.
 
+## Nieuwe versie uitbrengen
+
+Een GitHub-workflow (`.github/workflows/release.yml`) bouwt alles op Windows en maakt een release met
+de installer en het webserverpakket. Starten met een versietag:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Of via **Actions → Release → Run workflow**. De downloads verschijnen onder **Releases**.
+
 ## Zelf bouwen
 
 Op Windows: installeer de .NET 8 SDK en NSIS, en voer `build.cmd` uit.

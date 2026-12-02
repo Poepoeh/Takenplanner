@@ -1,0 +1,80 @@
+# Bouwt TakenPlanner op Windows en maakt een GitHub-release met de downloadbestanden.
+# Starten: maak een versietag aan en push die, bijvoorbeeld:
+#   git tag v1.0.1
+#   git push origin v1.0.1
+# Of handmatig via Actions → Release → Run workflow (met een bestaande of nieuwe tag).
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Versietag, bijv. v1.0.1"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versie bepalen
+        id: version
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') { throw "Tag '$tag' moet de vorm v1.2.3 hebben." }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Tests
+        run: dotnet test tests/TakenPlanner.Tests -c Release
+
+      - name: Windows-app publiceren
+        run: dotnet publish src/TakenPlanner -c Release -o publish -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none
+
+      - name: Installer bouwen (NSIS)
+        shell: pwsh
+        run: |
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) {
+            choco install nsis -y --no-progress
+          }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & $makensis -V2 "-DVERSION=${{ steps.version.outputs.version }}" installer\TakenPlanner.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis mislukt" }
+
+      - name: Online versie (Windows-server) publiceren
+        shell: pwsh
+        run: |
+          dotnet publish src/TakenPlanner.Web -c Release -r win-x64 --self-contained -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none -o publish/web-win-x64
+          Compress-Archive -Path publish/web-win-x64 -DestinationPath dist/TakenPlanner.Web-win-x64.zip -Force
+
+      - name: Release aanmaken
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $version = "${{ steps.version.outputs.version }}"
+          (Get-Content .github/release-notes.md -Raw).Replace('{VERSION}', $version) | Set-Content release-notes.md -Encoding utf8
+          $files = @("dist/TakenPlanner-Setup-$version.exe", "dist/TakenPlanner.Web-win-x64.zip")
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "TakenPlanner $version" --notes-file release-notes.md --target "${{ github.sha }}"
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Release aanmaken mislukt" }
