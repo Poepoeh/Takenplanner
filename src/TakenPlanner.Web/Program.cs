@@ -18,7 +18,17 @@ TimeZoneInfo tz;
 try { tz = TimeZoneInfo.FindSystemTimeZoneById(builder.Configuration["TakenPlanner:TimeZone"] ?? "Europe/Amsterdam"); }
 catch { tz = TimeZoneInfo.Local; }
 
-builder.Services.AddSingleton(new DataStore(dataFolder));
+DataStore store;
+try { store = new DataStore(dataFolder); }
+catch (DataAccessException ex)
+{
+    Console.Error.WriteLine();
+    Console.Error.WriteLine("TakenPlanner kan niet starten:");
+    Console.Error.WriteLine(ex.Message);
+    Environment.Exit(1);
+    return;
+}
+builder.Services.AddSingleton(store);
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddScoped(sp => new TaskService(sp.GetRequiredService<DataStore>()));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -110,6 +120,12 @@ app.Use(async (ctx, next) =>
     {
         ctx.Response.StatusCode = 400;
         await ctx.Response.WriteAsJsonAsync(new { error = ex.Message });
+    }
+    catch (DataAccessException ex) when (!ctx.Response.HasStarted)
+    {
+        app.Logger.LogError(ex, "Gegevensbestand niet toegankelijk");
+        ctx.Response.StatusCode = 500;
+        await ctx.Response.WriteAsJsonAsync(new { error = "De server kan de gegevens niet opslaan (geen schrijfrechten). Neem contact op met de beheerder." });
     }
 });
 
