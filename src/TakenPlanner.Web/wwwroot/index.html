@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TakenPlanner</title>
+  <title>Servicekantoor Schoonmaak Taakplanner</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
@@ -12,7 +12,7 @@
   <!-- Aanmelden -->
   <section id="loginView" class="center-view" hidden>
     <form id="loginForm" class="card login-card" autocomplete="on">
-      <div class="brand big"><span class="logo">✓</span> TakenPlanner</div>
+      <div class="brand big"><span class="logo">✓</span> <span class="brand-name">Servicekantoor Schoonmaak Taakplanner</span></div>
       <label>Inlognaam <input name="userName" autocomplete="username" required autofocus></label>
       <label>Wachtwoord <input name="password" type="password" autocomplete="current-password" required></label>
       <p class="error" id="loginError" hidden></p>
@@ -23,7 +23,7 @@
   <!-- Verplicht eigen wachtwoord kiezen -->
   <section id="firstPwView" class="center-view" hidden>
     <form id="firstPwForm" class="card login-card">
-      <div class="brand big"><span class="logo">✓</span> TakenPlanner</div>
+      <div class="brand big"><span class="logo">✓</span> <span class="brand-name">Servicekantoor Schoonmaak Taakplanner</span></div>
       <p>Welkom <strong id="firstPwName"></strong>. Dit is uw eerste aanmelding (of uw wachtwoord is gereset). Kies een eigen wachtwoord.</p>
       <label>Nieuw wachtwoord <input name="new1" type="password" autocomplete="new-password" minlength="6" required></label>
       <label>Herhaal nieuw wachtwoord <input name="new2" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -36,7 +36,7 @@
   <!-- Hoofdscherm -->
   <section id="appView" hidden>
     <header class="topbar">
-      <div class="brand"><span class="logo">✓</span> <span class="brand-text">TakenPlanner</span></div>
+      <div class="brand"><span class="logo">✓</span> <span class="brand-text">Servicekantoor Schoonmaak Taakplanner</span></div>
       <div class="counts" id="counts"></div>
       <button id="reportBtn" class="report-btn" title="Urenoverzicht per maand">⏱ Uren</button>
       <div class="menu-wrap">
@@ -236,7 +236,7 @@
   <dialog id="usersDlg">
     <div class="dlg wide">
       <h2>Gebruikers beheren</h2>
-      <p class="hint">Er zijn 5 vaste accounts. Pas de namen aan naar de mensen die met TakenPlanner werken. Na een reset is het wachtwoord <code>welkom</code> en kiest de gebruiker bij aanmelden een nieuw wachtwoord.</p>
+      <p class="hint">Er zijn 5 vaste accounts. Pas de namen aan naar de mensen die met de Taakplanner werken. Na een reset is het wachtwoord <code>welkom</code> en kiest de gebruiker bij aanmelden een nieuw wachtwoord.</p>
       <table class="users">
         <thead><tr><th>Inlognaam</th><th>Naam</th><th>Beheerder</th><th>Status</th><th></th></tr></thead>
         <tbody data-field="rows"></tbody>

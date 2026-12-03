@@ -1,4 +1,4 @@
-# TakenPlanner
+# Servicekantoor Schoonmaak Taakplanner
 
 Klanten, projecten en (terugkerende) taken bijhouden, met urenregistratie, voor 5 gebruikers. In twee varianten:
 

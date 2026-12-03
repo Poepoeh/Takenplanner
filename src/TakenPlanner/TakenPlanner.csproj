@@ -11,7 +11,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Version>1.1.0</Version>
-    <Product>TakenPlanner</Product>
+    <Product>Servicekantoor Schoonmaak Taakplanner</Product>
     <Company>FairClean</Company>
     <Description>Projecten en terugkerende taken bijhouden</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

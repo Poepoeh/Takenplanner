@@ -1,4 +1,4 @@
-TakenPlanner: klanten, projecten en terugkerende taken bijhouden, met urenregistratie, voor 5 gebruikers.
+Servicekantoor Schoonmaak Taakplanner: klanten, projecten en terugkerende taken bijhouden, met urenregistratie, voor 5 gebruikers.
 
 ## Downloads
 

@@ -37,7 +37,7 @@ public class UsersForm : Form
         var info = new Label
         {
             AutoSize = true, ForeColor = Color.DimGray, MaximumSize = new Size(560, 0), Margin = new Padding(3, 8, 3, 3),
-            Text = $"Er zijn {DataStore.MaxUsers} vaste accounts. Wijzig de namen naar de mensen die met TakenPlanner werken. " +
+            Text = $"Er zijn {DataStore.MaxUsers} vaste accounts. Wijzig de namen naar de mensen die met de Taakplanner werken. " +
                    "Na een reset moet de gebruiker bij het aanmelden zelf een nieuw wachtwoord kiezen."
         };
         body.Controls.Add(info);

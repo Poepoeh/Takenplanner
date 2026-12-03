@@ -38,7 +38,7 @@ public class MainForm : Form
     {
         _service = service;
         _me = me;
-        Text = "TakenPlanner";
+        Text = Ui.AppName;
         Font = Ui.BaseFont;
         AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterScreen;
@@ -146,8 +146,8 @@ public class MainForm : Form
             menu.Items.Add(mAdmin);
         }
         var mHelp = new ToolStripMenuItem("&Help");
-        mHelp.DropDownItems.Add(new ToolStripMenuItem("&Over TakenPlanner", null, (_, _) =>
-            Ui.Info($"TakenPlanner {Application.ProductVersion}\n\nProjecten en terugkerende taken bijhouden.\n\nGegevensbestand:\n{AppConfig.Load().DataFolder}")));
+        mHelp.DropDownItems.Add(new ToolStripMenuItem("&Over " + Ui.AppName, null, (_, _) =>
+            Ui.Info($"{Ui.AppName} {Application.ProductVersion}\n\nKlanten, projecten en terugkerende taken bijhouden, met urenregistratie.\n\nGegevensbestand:\n{AppConfig.Load().DataFolder}")));
         menu.Items.Add(mHelp);
         MainMenuStrip = menu;
 

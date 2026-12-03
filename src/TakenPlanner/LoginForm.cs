@@ -12,13 +12,13 @@ public class LoginForm : Form
     public LoginForm(TaskService service)
     {
         _service = service;
-        Ui.SetupDialog(this, "TakenPlanner – Aanmelden");
+        Ui.SetupDialog(this, Ui.AppName + " – Aanmelden");
         ShowInTaskbar = true;
         StartPosition = FormStartPosition.CenterScreen;
 
         var header = new Label
         {
-            Text = "TakenPlanner",
+            Text = Ui.AppName,
             Font = new Font("Segoe UI Semibold", 18F),
             ForeColor = Ui.Accent,
             AutoSize = true,

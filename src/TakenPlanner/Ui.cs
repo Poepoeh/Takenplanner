@@ -4,7 +4,7 @@ namespace TakenPlanner;
 
 internal static class Ui
 {
-    public const string AppName = "TakenPlanner";
+    public const string AppName = "Servicekantoor Schoonmaak Taakplanner";
     public static readonly Font BaseFont = new("Segoe UI", 10F);
     public static readonly Color Accent = Color.FromArgb(0, 102, 153);
     public static readonly Color OverdueBack = Color.FromArgb(253, 226, 226);
