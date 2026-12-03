@@ -56,6 +56,10 @@ builder.Services.AddDataProtection()
 
 var app = builder.Build();
 app.UseForwardedHeaders();
+// Wijzigen/verwijderen komt als POST met X-HTTP-Method-Override binnen: IIS (WebDAV), firewalls en
+// proxy's blokkeren PUT/DELETE vaak, wat in de browser als "Failed to fetch" verschijnt.
+app.UseHttpMethodOverride();
+app.UseRouting();
 
 // Beveiligingsheaders
 app.Use(async (ctx, next) =>
@@ -69,7 +73,8 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// "no-cache": de browser controleert bij elk bezoek of er een nieuwere versie is (na een update direct actief).
+app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache" });
 app.UseAuthentication();
 
 DateTime Today() => TimeZoneInfo.ConvertTime(DateTime.UtcNow, tz).Date;

@@ -24,12 +24,20 @@
 
   // ---------- helpers ----------
   async function api(method, url, body) {
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json", "X-TakenPlanner": "1" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      credentials: "same-origin",
-    });
+    const headers = { "Content-Type": "application/json", "X-TakenPlanner": "1" };
+    // PUT/DELETE worden door sommige servers (IIS/WebDAV), firewalls en proxy's geblokkeerd:
+    // daarom altijd als POST versturen, met de bedoelde methode in een header.
+    if (method !== "GET" && method !== "POST") { headers["X-HTTP-Method-Override"] = method; method = "POST"; }
+    let res;
+    try {
+      res = await fetch(url, {
+        method, headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: "same-origin",
+      });
+    } catch {
+      throw new Error("Geen verbinding met de server. Controleer de internetverbinding en probeer het opnieuw.");
+    }
     if (res.status === 401 && url !== "/api/login") { showLogin(); throw new Error("Uw sessie is verlopen. Meld u opnieuw aan."); }
     let json = null;
     try { json = await res.json(); } catch { /* lege respons */ }

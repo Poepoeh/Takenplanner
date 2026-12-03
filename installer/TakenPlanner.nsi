@@ -6,7 +6,7 @@ SetCompressor /SOLID lzma
 !define DISPLAYNAME "Servicekantoor Schoonmaak Taakplanner"
 !define COMPANY     "FairClean"
 !ifndef VERSION
-  !define VERSION   "1.1.0"
+  !define VERSION   "1.1.1"
 !endif
 !define UNINSTKEY   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 

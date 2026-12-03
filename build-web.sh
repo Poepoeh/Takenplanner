@@ -2,7 +2,7 @@
 # Bouwt de online versie: een map voor Linux-servers en een zelfstandige map voor Windows-servers.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${VERSION:-1.1.0}"
+VERSION="${VERSION:-1.1.1}"
 dotnet test tests/TakenPlanner.Tests -c Release
 dotnet publish src/TakenPlanner.Web -c Release -r win-x64 --self-contained -p:Version="$VERSION" -p:DebugType=none -o publish/web-win-x64
 mkdir -p dist

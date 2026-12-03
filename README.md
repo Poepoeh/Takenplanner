@@ -2,14 +2,14 @@
 
 Klanten, projecten en (terugkerende) taken bijhouden, met urenregistratie, voor 5 gebruikers. In twee varianten:
 
-- **Windows-app** – installeren met `TakenPlanner-Setup-1.1.0.exe` (zie hieronder).
+- **Windows-app** – installeren met `TakenPlanner-Setup-1.1.1.exe` (zie hieronder).
 - **Online versie** – via de webbrowser, ook op telefoon en tablet (zie *Online versie*).
 
 Beide gebruiken dezelfde accounts, dezelfde terugkeerlogica en hetzelfde gegevensbestand.
 
 ## Installeren
 
-Start `TakenPlanner-Setup-1.1.0.exe` en volg de stappen (beheerdersrechten nodig).
+Start `TakenPlanner-Setup-1.1.1.exe` en volg de stappen (beheerdersrechten nodig).
 De app is zelfstandig: .NET hoeft niet apart geïnstalleerd te worden. Windows 10/11, 64-bits.
 
 > De installer is niet digitaal ondertekend. Windows SmartScreen kan daarom waarschuwen:
@@ -97,8 +97,8 @@ Een GitHub-workflow (`.github/workflows/release.yml`) bouwt alles op Windows en 
 de installer en het webserverpakket. Starten met een versietag:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 Of via **Actions → Release → Run workflow**. De downloads verschijnen onder **Releases**.
