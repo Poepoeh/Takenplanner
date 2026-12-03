@@ -3,7 +3,7 @@
 # Vereist: .NET 8 SDK (Microsoft-build, met WindowsDesktop) en NSIS (makensis).
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 dotnet test tests/TakenPlanner.Tests -c Release
 dotnet publish src/TakenPlanner -c Release -o publish -p:Version="$VERSION" -p:DebugType=none
 mkdir -p dist

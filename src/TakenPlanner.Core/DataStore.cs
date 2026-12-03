@@ -110,7 +110,7 @@ public class DataStore
         {
             if (!File.Exists(FilePath)) return Seed(new AppData());
             using var fs = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return Read(fs);
+            return Seed(Read(fs));
         });
     }
 
@@ -137,8 +137,36 @@ public class DataStore
         return JsonSerializer.Deserialize<AppData>(s, JsonOptions) ?? new AppData();
     }
 
+    /// <summary>Brengt gegevens van een oudere versie naar de huidige opzet (zonder iets weg te gooien).</summary>
+    private static void Migrate(AppData data)
+    {
+        // Elk project hoort bij een klant. Projecten zonder (bestaande) klant komen onder "Algemeen".
+        var customerIds = data.Customers.Select(c => c.Id).ToHashSet();
+        if (data.Projects.Any(p => !customerIds.Contains(p.CustomerId)))
+        {
+            if (!customerIds.Contains(Customer.DefaultId))
+                data.Customers.Add(new Customer { Id = Customer.DefaultId, Name = Customer.DefaultName, Color = Customer.Palette[^1] });
+            foreach (var p in data.Projects.Where(p => !customerIds.Contains(p.CustomerId)))
+                p.CustomerId = Customer.DefaultId;
+        }
+        // Oude gereedmeldingen aanvullen met namen voor de urenhistorie.
+        foreach (var c in data.Completions.Where(c => c.TaskTitle.Length == 0))
+        {
+            var t = data.Tasks.FirstOrDefault(x => x.Id == c.TaskId);
+            var p = t == null ? null : data.Projects.FirstOrDefault(x => x.Id == t.ProjectId);
+            var k = p == null ? null : data.Customers.FirstOrDefault(x => x.Id == p.CustomerId);
+            c.TaskTitle = t?.Title ?? "(verwijderde taak)";
+            c.ProjectId = p?.Id ?? Guid.Empty;
+            c.ProjectName = p?.Name ?? "";
+            c.CustomerId = k?.Id ?? Guid.Empty;
+            c.CustomerName = k?.Name ?? "";
+        }
+        data.Version = AppData.CurrentVersion;
+    }
+
     private static AppData Seed(AppData data)
     {
+        Migrate(data);
         if (data.Users.Count == 0)
         {
             for (int i = 1; i <= MaxUsers; i++)

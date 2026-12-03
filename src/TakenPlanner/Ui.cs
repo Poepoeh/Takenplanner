@@ -1,3 +1,5 @@
+using TakenPlanner.Core;
+
 namespace TakenPlanner;
 
 internal static class Ui
@@ -8,6 +10,38 @@ internal static class Ui
     public static readonly Color OverdueBack = Color.FromArgb(253, 226, 226);
     public static readonly Color TodayBack = Color.FromArgb(255, 243, 205);
     public static readonly Color ClosedFore = Color.Gray;
+
+    /// <summary>#RRGGBB naar Color; ongeldig wordt grijs.</summary>
+    public static Color ColorOf(string? hex)
+    {
+        try { return ColorTranslator.FromHtml(hex ?? ""); }
+        catch { return Color.SlateGray; }
+    }
+
+    /// <summary>Lichte tint van een kleur (voor achtergronden).</summary>
+    public static Color Tint(Color c, double amount = 0.85) =>
+        Color.FromArgb((int)(c.R + (255 - c.R) * amount), (int)(c.G + (255 - c.G) * amount), (int)(c.B + (255 - c.B) * amount));
+
+    /// <summary>Tekent een klant (of project) in een ComboBox met een gekleurd vierkantje.</summary>
+    public static void DrawCustomerItem(object? sender, DrawItemEventArgs e)
+    {
+        e.DrawBackground();
+        if (e.Index >= 0 && sender is ComboBox cb)
+        {
+            var item = cb.Items[e.Index];
+            string color = item switch { Customer c => c.Color, ColoredItem ci => ci.Color, _ => "" };
+            var r = e.Bounds;
+            if (color != "")
+            {
+                using var b = new SolidBrush(ColorOf(color));
+                e.Graphics.FillRectangle(b, r.X + 4, r.Y + (r.Height - 12) / 2, 12, 12);
+            }
+            TextRenderer.DrawText(e.Graphics, Convert.ToString(item) ?? "", e.Font ?? BaseFont, new Rectangle(r.X + 22, r.Y, r.Width - 22, r.Height),
+                (e.State & DrawItemState.Selected) != 0 ? SystemColors.HighlightText : SystemColors.ControlText,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.Left);
+        }
+        e.DrawFocusRectangle();
+    }
 
     public static void Error(string msg) =>
         MessageBox.Show(msg, AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -94,6 +128,22 @@ internal static class Ui
         return p;
     }
 
+    /// <summary>Eenvoudige invoervraag. Geeft null bij Annuleren. <paramref name="validate"/> mag een fout gooien.</summary>
+    public static string? Prompt(IWin32Window owner, string title, string question, string value, Action<string>? validate = null)
+    {
+        using var f = new Form();
+        SetupDialog(f, title);
+        var box = new TextBox { Width = 160, Text = value };
+        var grid = Grid();
+        var q = new Label { Text = question, AutoSize = true, MaximumSize = new Size(380, 0), Margin = new Padding(3, 0, 3, 8) };
+        grid.Controls.Add(q);
+        grid.SetColumnSpan(q, 2);
+        AddRow(grid, "Tijd", box);
+        WrapDialog(f, grid, Buttons(f, "Opslaan", () => validate?.Invoke(box.Text)));
+        f.Shown += (_, _) => { box.Focus(); box.SelectAll(); };
+        return f.ShowDialog(owner) == DialogResult.OK ? box.Text : null;
+    }
+
     public static Form WrapDialog(Form f, Control body, FlowLayoutPanel buttons)
     {
         var root = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(12, 12) };
@@ -102,4 +152,10 @@ internal static class Ui
         f.Controls.Add(root);
         return f;
     }
+}
+
+/// <summary>Keuze-item met tekst en kleur, voor lijsten met klanten en projecten.</summary>
+internal sealed record ColoredItem(object? Value, string Text, string Color)
+{
+    public override string ToString() => Text;
 }

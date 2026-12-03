@@ -1,15 +1,15 @@
 # TakenPlanner
 
-Projecten en (terugkerende) taken bijhouden, voor 5 gebruikers. In twee varianten:
+Klanten, projecten en (terugkerende) taken bijhouden, met urenregistratie, voor 5 gebruikers. In twee varianten:
 
-- **Windows-app** – installeren met `TakenPlanner-Setup-1.0.0.exe` (zie hieronder).
+- **Windows-app** – installeren met `TakenPlanner-Setup-1.1.0.exe` (zie hieronder).
 - **Online versie** – via de webbrowser, ook op telefoon en tablet (zie *Online versie*).
 
 Beide gebruiken dezelfde accounts, dezelfde terugkeerlogica en hetzelfde gegevensbestand.
 
 ## Installeren
 
-Start `TakenPlanner-Setup-1.0.0.exe` en volg de stappen (beheerdersrechten nodig).
+Start `TakenPlanner-Setup-1.1.0.exe` en volg de stappen (beheerdersrechten nodig).
 De app is zelfstandig: .NET hoeft niet apart geïnstalleerd te worden. Windows 10/11, 64-bits.
 
 > De installer is niet digitaal ondertekend. Windows SmartScreen kan daarom waarschuwen:
@@ -30,19 +30,28 @@ Bij de eerste aanmelding kiest iedereen een eigen wachtwoord. De beheerder kan v
 
 ## Werken met de app
 
-- **Projecten** (linkerkolom): aanmaken, wijzigen, archiveren of verwijderen. Het getal achter een
-  project is het aantal openstaande taken; tussen haakjes met `!` het aantal dat te laat is.
-- **Taken**: titel, omschrijving, project, toegewezen aan (een gebruiker of *Iedereen*), datum en
-  een **terugkeerpatroon**:
+- **Klanten en projecten** (linkerkolom): elke klant heeft een eigen **kleur** en een of meer
+  projecten; een project hoort altijd bij één klant. Projecten en taken van een klant tonen dezelfde
+  kleur, zodat direct zichtbaar is wat bij elkaar hoort. Klik op een klant voor alle taken van die klant.
+  Klanten en projecten kunnen gewijzigd, gearchiveerd of verwijderd worden (een klant pas als er geen
+  projecten meer onder hangen). Achter elke regel staat het aantal openstaande taken en hoeveel te laat zijn.
+- **Taken**: titel, omschrijving, project, toegewezen aan (een gebruiker of *Iedereen*), datum,
+  **geschatte tijd** per keer en een **terugkeerpatroon**:
   - Eenmalig, dagelijks, wekelijks (op gekozen weekdagen), maandelijks of jaarlijks, met interval
     (bijv. *elke 2 weken op ma en do*, *elke 3 maanden*).
   - *Vast schema* (volgende datum vanaf de geplande datum) of *na gereedmelding* (bijv. "10 dagen
     nadat het filter is vervangen").
   - Optionele einddatum. Het formulier toont direct een voorbeeld van de volgende 5 datums.
-- **Gereed melden** (groene knop, Enter of Ctrl+G): legt vast wie het wanneer deed, met opmerking.
+- **Gereed melden** (groene knop, Enter of Ctrl+G): legt vast wie het wanneer deed, met opmerking en
+  **gewerkte tijd** (voorgevuld met de geschatte tijd). De tijd telt mee op de dag van gereedmelding.
   Een terugkerende taak schuift door naar de volgende datum; een eenmalige taak wordt afgerond.
   Een vergissing? **Terugdraaien** herstelt de laatste gereedmelding.
-- Onderin staat de **geschiedenis** van de geselecteerde taak.
+- Onderin staat de **geschiedenis** van de geselecteerde taak, met de gewerkte tijd per keer
+  (dubbelklik om die achteraf te corrigeren). In de takenlijst staat de totale gewerkte tijd per taak.
+- **Urenoverzicht** (knop *⏱ Uren* of Ctrl+U): per maand de totale geschatte en gewerkte tijd,
+  uitgesplitst per klant en project, met alle gereedmeldingen, een jaargrafiek en filter op klant.
+  **Exporteren naar Excel** maakt een CSV-bestand. Tijden invoeren als `1:30`, `1,5`, `90m` of `2`.
+  De urenhistorie blijft bewaard, ook als een taak of project later verwijderd of hernoemd wordt.
 - Kleuren: rood = te laat, geel = vandaag. Filters: openstaand, te laat en vandaag, komende 7 dagen,
   afgerond, alles; plus *Alleen mijn taken* en zoeken.
 
@@ -55,6 +64,9 @@ wijziging wordt met een bestandsvergrendeling weggeschreven, en wijzigingen van 
 automatisch (binnen 30 seconden). Wachtwoorden worden gehasht opgeslagen (PBKDF2-SHA256).
 
 Back-up maken = dat ene JSON-bestand kopiëren.
+
+Bij het overstappen van versie 1.0 worden bestaande projecten automatisch onder de klant **Algemeen**
+gezet. Via *Wijzigen* bij een project kiest u daarna de juiste klant.
 
 ## Online versie
 
@@ -85,8 +97,8 @@ Een GitHub-workflow (`.github/workflows/release.yml`) bouwt alles op Windows en 
 de installer en het webserverpakket. Starten met een versietag:
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 Of via **Actions → Release → Run workflow**. De downloads verschijnen onder **Releases**.

@@ -1,4 +1,4 @@
-TakenPlanner: projecten en terugkerende taken bijhouden, voor 5 gebruikers.
+TakenPlanner: klanten, projecten en terugkerende taken bijhouden, met urenregistratie, voor 5 gebruikers.
 
 ## Downloads
 
@@ -15,6 +15,9 @@ Inlognamen `gebruiker1` (beheerder) t/m `gebruiker5`, startwachtwoord `welkom`. 
 
 ## Wat zit erin
 
+- Klanten met een eigen kleur; elk project hoort bij een klant (bestaande projecten komen onder *Algemeen*)
+- Geschatte tijd per taak, gewerkte tijd bij gereedmelden (achteraf te corrigeren), totaal per taak
+- Urenoverzicht per maand per klant/project, met jaargrafiek en export naar Excel (CSV); historie blijft bewaard
 - Projecten aanmaken, wijzigen en archiveren
 - Taken met terugkeerpatroon: dagelijks, wekelijks (op gekozen weekdagen), maandelijks of jaarlijks, met interval en optionele einddatum; vast schema of opnieuw plannen vanaf de gereedmelding
 - Gereed melden met opmerking, geschiedenis per taak, laatste gereedmelding terugdraaien

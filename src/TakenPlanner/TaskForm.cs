@@ -13,7 +13,8 @@ public class TaskForm : Form
 
     private readonly TextBox _title = new() { Width = 420 };
     private readonly TextBox _desc = new() { Width = 420, Height = 80, Multiline = true, ScrollBars = ScrollBars.Vertical, AcceptsReturn = true };
-    private readonly ComboBox _project = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
+    private readonly ComboBox _project = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
+    private readonly TextBox _estimated = new() { Width = 100 };
     private readonly ComboBox _assigned = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
     private readonly DateTimePicker _due = new() { Format = DateTimePickerFormat.Long, Width = 300 };
     private readonly ComboBox _type = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
@@ -37,8 +38,14 @@ public class TaskForm : Form
         _existing = existing;
         Ui.SetupDialog(this, existing == null ? "Nieuwe taak" : "Taak wijzigen");
 
-        foreach (var p in service.Data.Projects.Where(p => !p.Archived || p.Id == projectId).OrderBy(p => p.Name))
-            _project.Items.Add(p);
+        foreach (var p in service.Data.Projects.Where(p => !p.Archived || p.Id == projectId)
+                     .OrderBy(p => service.CustomerOf(p)?.Name ?? "", StringComparer.CurrentCultureIgnoreCase)
+                     .ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var c = service.CustomerOf(p);
+            _project.Items.Add(new ColoredItem(p, $"{c?.Name ?? "?"} / {p.Name}", c?.Color ?? ""));
+        }
+        _project.DrawItem += Ui.DrawCustomerItem;
         _assigned.Items.Add("Iedereen");
         foreach (var u in service.ActiveUsers) _assigned.Items.Add(u);
         _type.Items.AddRange(new object[] { "Eenmalig", "Dagelijks", "Wekelijks", "Maandelijks", "Jaarlijks" });
@@ -61,9 +68,13 @@ public class TaskForm : Form
         var grid = Ui.Grid();
         Ui.AddRow(grid, "Titel", _title);
         Ui.AddRow(grid, "Omschrijving", _desc);
-        Ui.AddRow(grid, "Project", _project);
+        Ui.AddRow(grid, "Klant / project", _project);
         Ui.AddRow(grid, "Toegewezen aan", _assigned);
         Ui.AddRow(grid, existing == null ? "Eerste datum" : "Volgende datum", _due);
+        var estRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        estRow.Controls.Add(_estimated);
+        estRow.Controls.Add(new Label { Text = "uu:mm per keer, bv. 1:30 of 1,5 (mag leeg)", AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(6, 7, 3, 3) });
+        Ui.AddRow(grid, "Geschatte tijd", estRow);
         var sep = new Label { BorderStyle = BorderStyle.Fixed3D, Height = 2, Dock = DockStyle.Fill, Margin = new Padding(3, 10, 3, 6) };
         grid.Controls.Add(sep);
         grid.SetColumnSpan(sep, 2);
@@ -79,6 +90,7 @@ public class TaskForm : Form
         {
             _title.Text = existing.Title;
             _desc.Text = existing.Description;
+            _estimated.Text = existing.EstimatedMinutes.HasValue ? TimeFormat.Format(existing.EstimatedMinutes) : "";
             _due.Value = existing.DueDate.Date;
             var r = existing.Recurrence;
             _type.SelectedIndex = (int)r.Type;
@@ -94,7 +106,7 @@ public class TaskForm : Form
             _type.SelectedIndex = 0;
             _end.Value = DateTime.Today.AddYears(1);
         }
-        _project.SelectedItem = _project.Items.Cast<Project>().FirstOrDefault(p => p.Id == projectId);
+        _project.SelectedItem = _project.Items.Cast<ColoredItem>().FirstOrDefault(i => ((Project)i.Value!).Id == projectId);
         if (_project.SelectedIndex < 0 && _project.Items.Count > 0) _project.SelectedIndex = 0;
         _assigned.SelectedItem = existing?.AssignedUserId is Guid uid
             ? _assigned.Items.OfType<User>().FirstOrDefault(u => u.Id == uid) ?? (object)"Iedereen"
@@ -184,7 +196,8 @@ public class TaskForm : Form
 
     private void Save(User me)
     {
-        if (_project.SelectedItem is not Project p) throw new InvalidOperationException("Kies een project.");
+        if ((_project.SelectedItem as ColoredItem)?.Value is not Project p) throw new InvalidOperationException("Kies een project.");
+        int? estimated = TimeFormat.Parse(_estimated.Text);
         var r = BuildRecurrence();
         if (r.Type == RecurrenceType.Weekly && r.DaysOfWeek.Count == 0)
             r.DaysOfWeek.Add(_due.Value.DayOfWeek);
@@ -203,6 +216,7 @@ public class TaskForm : Form
             AssignedUserId = (_assigned.SelectedItem as User)?.Id,
             DueDate = due,
             Recurrence = r,
+            EstimatedMinutes = estimated,
             Closed = false
         };
         if (_existing is { Closed: true } && !Ui.Confirm("Deze taak is afgerond. Door op te slaan wordt de taak weer geopend. Doorgaan?"))

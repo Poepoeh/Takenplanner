@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 !define APPNAME     "TakenPlanner"
 !define COMPANY     "FairClean"
 !ifndef VERSION
-  !define VERSION   "1.0.0"
+  !define VERSION   "1.1.0"
 !endif
 !define UNINSTKEY   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 

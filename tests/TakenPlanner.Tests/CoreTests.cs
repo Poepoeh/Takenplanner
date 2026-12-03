@@ -54,10 +54,137 @@ public class RecurrenceTests
         Assert.Equal("Elke 2 weken op ma, vr", new Recurrence { Type = RecurrenceType.Weekly, Interval = 2, DaysOfWeek = { DayOfWeek.Friday, DayOfWeek.Monday } }.Describe());
 }
 
+public class TimeFormatTests
+{
+    [Theory]
+    [InlineData("1:30", 90)]
+    [InlineData("0:05", 5)]
+    [InlineData("1,5", 90)]
+    [InlineData("1.25", 75)]
+    [InlineData("2", 120)]
+    [InlineData("45m", 45)]
+    [InlineData("1u30", 90)]
+    [InlineData("1u 30m", 90)]
+    [InlineData("3 uur", 180)]
+    public void Parse(string input, int minutes) => Assert.Equal(minutes, TimeFormat.Parse(input));
+
+    [Fact] public void Empty_IsNull() => Assert.Null(TimeFormat.Parse("  "));
+    [Fact] public void Invalid_Throws() => Assert.Throws<InvalidOperationException>(() => TimeFormat.Parse("veel"));
+    [Fact] public void Format() { Assert.Equal("1:05", TimeFormat.Format(65)); Assert.Equal("", TimeFormat.Format(null)); Assert.Equal("1,50", TimeFormat.Hours(90)); }
+}
+
 public class ServiceTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "tp-test-" + Guid.NewGuid());
     public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
+
+    private static Project NewProject(TaskService s, string name, Guid user, string customer = "Klant A")
+    {
+        var k = s.Data.Customers.FirstOrDefault(c => c.Name == customer)
+                ?? s.SaveCustomer(new Customer { Name = customer, Color = s.NextCustomerColor() });
+        return s.SaveProject(new Project { Name = name, CustomerId = k.Id }, user);
+    }
+
+    [Fact]
+    public void ProjectWithoutCustomer_IsRejected()
+    {
+        var s = new TaskService(new DataStore(_dir));
+        Assert.Throws<InvalidOperationException>(() => s.SaveProject(new Project { Name = "Los" }, Guid.Empty));
+    }
+
+    [Fact]
+    public void CustomersGetDifferentColors_AndCannotDeleteWithProjects()
+    {
+        var s = new TaskService(new DataStore(_dir));
+        var a = s.SaveCustomer(new Customer { Name = "Bakkerij", Color = s.NextCustomerColor() });
+        var b = s.SaveCustomer(new Customer { Name = "Garage", Color = s.NextCustomerColor() });
+        Assert.NotEqual(a.Color, b.Color);
+        Assert.Throws<InvalidOperationException>(() => s.SaveCustomer(new Customer { Name = "bakkerij", Color = "#112233" }));
+        Assert.Throws<InvalidOperationException>(() => s.SaveCustomer(new Customer { Name = "X", Color = "rood" }));
+        s.SaveProject(new Project { Name = "Winkel", CustomerId = a.Id }, Guid.Empty);
+        s.SaveProject(new Project { Name = "Magazijn", CustomerId = a.Id }, Guid.Empty);
+        Assert.Equal(2, s.Data.Projects.Count(p => p.CustomerId == a.Id));
+        Assert.Throws<InvalidOperationException>(() => s.DeleteCustomer(a.Id));
+        s.DeleteCustomer(b.Id);
+        Assert.DoesNotContain(s.Data.Customers, c => c.Id == b.Id);
+    }
+
+    [Fact]
+    public void Version1Data_IsMigratedToDefaultCustomer()
+    {
+        Directory.CreateDirectory(_dir);
+        var pid = Guid.NewGuid(); var tid = Guid.NewGuid();
+        File.WriteAllText(Path.Combine(_dir, "takenplanner-data.json"), $$"""
+        { "Version": 1,
+          "Users": [ { "UserName": "gebruiker1", "DisplayName": "Beheerder", "PasswordHash": "x", "IsAdmin": true } ],
+          "Projects": [ { "Id": "{{pid}}", "Name": "Oud project" } ],
+          "Tasks": [ { "Id": "{{tid}}", "ProjectId": "{{pid}}", "Title": "Oude taak", "DueDate": "2026-12-01T00:00:00" } ],
+          "Completions": [ { "TaskId": "{{tid}}", "DueDate": "2026-11-24T00:00:00", "CompletedAt": "2026-11-24T10:00:00" } ] }
+        """);
+        var s = new TaskService(new DataStore(_dir));
+        var k = Assert.Single(s.Data.Customers);
+        Assert.Equal(Customer.DefaultName, k.Name);
+        Assert.Equal(k.Id, s.Data.Projects.Single().CustomerId);
+        var c = s.Data.Completions.Single();
+        Assert.Equal("Oude taak", c.TaskTitle);
+        Assert.Equal("Algemeen", c.CustomerName);
+        // Wordt bij de volgende wijziging blijvend opgeslagen
+        s.SaveCustomer(new Customer { Name = "Nieuw", Color = "#123456" });
+        Assert.Contains("\"Version\": 2", File.ReadAllText(Path.Combine(_dir, "takenplanner-data.json")));
+    }
+
+    [Fact]
+    public void WorkedTime_IsRecordedOnCompletionDay_AndKeptAfterDelete()
+    {
+        var s = new TaskService(new DataStore(_dir));
+        var me = s.ActiveUsers[0];
+        var p = NewProject(s, "Kantoor", me.Id, "Bakkerij");
+        var t = s.SaveTask(new TaskItem
+        {
+            ProjectId = p.Id, Title = "Ramen", DueDate = new DateTime(2026, 11, 28), EstimatedMinutes = 90,
+            Recurrence = new Recurrence { Type = RecurrenceType.Weekly }
+        }, me.Id);
+        s.CompleteTask(t.Id, me.Id, "", new DateTime(2026, 11, 30, 9, 0, 0), 105); // gepland in nov, gedaan 30 nov
+        s.CompleteTask(t.Id, me.Id, "", new DateTime(2026, 12, 2, 9, 0, 0), 60);   // gedaan in december
+        Assert.Equal(165, s.TotalWorked(t.Id));
+
+        var nov = s.CompletionsInMonth(2026, 11);
+        Assert.Equal(105, Assert.Single(nov).WorkedMinutes);
+        Assert.Equal(90, nov[0].EstimatedMinutes);
+        Assert.Equal("Bakkerij", nov[0].CustomerName);
+        var year = s.YearTotals(2026);
+        Assert.Equal(105, year[10].WorkedMinutes);
+        Assert.Equal(60, year[11].WorkedMinutes);
+        Assert.Equal(90, year[11].EstimatedMinutes);
+
+        s.SetWorkedTime(nov[0].Id, 120);
+        Assert.Equal(120, s.CompletionsInMonth(2026, 11).Single().WorkedMinutes);
+
+        // Project verwijderen: de uren blijven in het overzicht, met de oude namen
+        s.DeleteProject(p.Id);
+        var dec = s.CompletionsInMonth(2026, 12).Single();
+        Assert.Equal("Ramen", s.TaskTitleOf(dec));
+        Assert.Equal("Kantoor", s.ProjectNameOf(dec));
+        string csv = s.MonthCsv(2026, 12);
+        Assert.Contains("\"Bakkerij\";\"Kantoor\";\"Ramen\"", csv);
+        Assert.Contains(";1,50;1,00;", csv);
+    }
+
+    [Fact]
+    public void MonthReport_CanFilterByCustomer()
+    {
+        var s = new TaskService(new DataStore(_dir));
+        var me = s.ActiveUsers[0];
+        var pa = NewProject(s, "A1", me.Id, "Klant A");
+        var pb = NewProject(s, "B1", me.Id, "Klant B");
+        var ta = s.SaveTask(new TaskItem { ProjectId = pa.Id, Title = "a" }, me.Id);
+        var tb = s.SaveTask(new TaskItem { ProjectId = pb.Id, Title = "b" }, me.Id);
+        s.CompleteTask(ta.Id, me.Id, "", new DateTime(2026, 12, 1), 30);
+        s.CompleteTask(tb.Id, me.Id, "", new DateTime(2026, 12, 1), 45);
+        Assert.Equal(75, s.YearTotals(2026)[11].WorkedMinutes);
+        Assert.Equal(45, s.YearTotals(2026, pb.CustomerId)[11].WorkedMinutes);
+        Assert.Equal("b", s.CompletionsInMonth(2026, 12, pb.CustomerId).Single().TaskTitle);
+    }
 
     [Fact]
     public void SeedsFiveUsers_AndLoginWorks()
@@ -79,7 +206,7 @@ public class ServiceTests : IDisposable
     {
         var s = new TaskService(new DataStore(_dir));
         var me = s.ActiveUsers[1];
-        var p = s.SaveProject(new Project { Name = "Kantoor" }, me.Id);
+        var p = NewProject(s, "Kantoor", me.Id);
         var t = s.SaveTask(new TaskItem
         {
             ProjectId = p.Id, Title = "Afval buiten zetten", DueDate = new DateTime(2026, 12, 1),
@@ -107,7 +234,7 @@ public class ServiceTests : IDisposable
     {
         var s = new TaskService(new DataStore(_dir));
         var me = s.ActiveUsers[0];
-        var p = s.SaveProject(new Project { Name = "Kantoor" }, me.Id);
+        var p = NewProject(s, "Kantoor", me.Id);
         var today = new DateTime(2026, 12, 2);
         var rec = s.SaveTask(new TaskItem
         {
@@ -132,7 +259,7 @@ public class ServiceTests : IDisposable
     {
         var s = new TaskService(new DataStore(_dir));
         var me = s.ActiveUsers[0];
-        var p = s.SaveProject(new Project { Name = "P" }, me.Id);
+        var p = NewProject(s, "P", me.Id);
         var t = s.SaveTask(new TaskItem
         {
             ProjectId = p.Id, Title = "Filter vervangen", DueDate = new DateTime(2026, 1, 1),
@@ -146,7 +273,7 @@ public class ServiceTests : IDisposable
     {
         var s = new TaskService(new DataStore(_dir));
         var me = s.ActiveUsers[0];
-        var p = s.SaveProject(new Project { Name = "P" }, me.Id);
+        var p = NewProject(s, "P", me.Id);
         var t = s.SaveTask(new TaskItem { ProjectId = p.Id, Title = "Eenmalig" }, me.Id);
         Assert.Null(s.CompleteTask(t.Id, me.Id, ""));
         Assert.True(s.Data.Tasks.Single().Closed);
@@ -156,11 +283,11 @@ public class ServiceTests : IDisposable
     [Fact]
     public void ConcurrentWriters_DoNotLoseUpdates()
     {
-        new DataStore(_dir);
+        var k = new TaskService(new DataStore(_dir)).SaveCustomer(new Customer { Name = "Klant", Color = "#123456" });
         Parallel.For(0, 20, i =>
         {
             var s = new TaskService(new DataStore(_dir));
-            s.SaveProject(new Project { Name = "P" + i }, Guid.Empty);
+            s.SaveProject(new Project { Name = "P" + i, CustomerId = k.Id }, Guid.Empty);
         });
         Assert.Equal(20, new DataStore(_dir).Load().Projects.Count);
     }
@@ -172,7 +299,7 @@ public class ServiceTests : IDisposable
         var b = new TaskService(new DataStore(_dir));
         Assert.False(a.RefreshIfChanged());
         Thread.Sleep(20);
-        b.SaveProject(new Project { Name = "Van B" }, Guid.Empty);
+        NewProject(b, "Van B", Guid.Empty);
         Assert.True(a.RefreshIfChanged());
         Assert.Contains(a.Data.Projects, p => p.Name == "Van B");
     }

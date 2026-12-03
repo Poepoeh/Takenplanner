@@ -183,20 +183,24 @@ api.MapGet("/data", (HttpContext ctx, TaskService svc) =>
 {
     var today = Today();
     var last = svc.Data.Completions.GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.MaxBy(c => c.CompletedAt)!);
+    var worked = svc.Data.Completions.GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.Sum(c => c.WorkedMinutes ?? 0));
     return new DataDto(
         today,
         MeDto(Me(ctx)),
         svc.ActiveUsers.Select(u => new UserDto(u.Id, u.DisplayName)).ToList(),
-        svc.Data.Projects.OrderBy(p => p.Name).Select(p => new ProjectDto(p.Id, p.Name, p.Description, p.Archived, p.CreatedAt, svc.UserName(p.CreatedBy))).ToList(),
+        svc.Data.Customers.OrderBy(c => c.Name).Select(c => new CustomerDto(c.Id, c.Name, c.Description, c.Color, c.Archived)).ToList(),
+        svc.Data.Projects.OrderBy(p => p.Name).Select(p => new ProjectDto(p.Id, p.CustomerId, p.Name, p.Description, p.Archived, p.CreatedAt, svc.UserName(p.CreatedBy))).ToList(),
         svc.Data.Tasks.OrderBy(t => t.Closed).ThenBy(t => t.DueDate).ThenBy(t => t.Title).Select(t => new TaskDto(
             t.Id, t.ProjectId, t.Title, t.Description, t.AssignedUserId, t.DueDate, t.Recurrence, t.Closed,
             TaskService.StatusOf(t, today).ToString(), t.Recurrence.Describe(),
             last.TryGetValue(t.Id, out var l) ? l.CompletedAt : null,
-            l != null ? svc.UserName(l.CompletedBy) : null)).ToList());
+            l != null ? svc.UserName(l.CompletedBy) : null,
+            t.EstimatedMinutes, worked.GetValueOrDefault(t.Id))).ToList());
 }).RequireAuthorization();
 
 api.MapGet("/tasks/{id:guid}/history", (Guid id, TaskService svc) =>
-    svc.History(id).Select(c => new CompletionDto(c.Id, c.TaskId, c.DueDate, c.CompletedAt, svc.UserName(c.CompletedBy), c.Note)))
+    svc.History(id).Select(c => new CompletionDto(c.Id, c.TaskId, c.DueDate, c.CompletedAt, svc.UserName(c.CompletedBy), c.Note,
+        c.WorkedMinutes, c.EstimatedMinutes)))
     .RequireAuthorization();
 
 api.MapPost("/recurrence/preview", (PreviewRequest req) =>
@@ -209,17 +213,35 @@ api.MapPost("/recurrence/preview", (PreviewRequest req) =>
     return new { text = r.Describe(), dates = r.Preview(start, Math.Clamp(req.Count, 1, 20)).ToList() };
 }).RequireAuthorization();
 
+// ---------------- Klanten ----------------
+api.MapPost("/customers", (CustomerRequest req, TaskService svc) =>
+{
+    var c = svc.SaveCustomer(new Customer { Name = req.Name ?? "", Description = req.Description?.Trim() ?? "", Color = req.Color ?? "" });
+    return Results.Ok(new { c.Id });
+}).RequireAuthorization();
+
+api.MapPut("/customers/{id:guid}", (Guid id, CustomerRequest req, TaskService svc) =>
+{
+    if (!svc.Data.Customers.Any(c => c.Id == id)) return Results.NotFound(new { error = "Klant niet gevonden." });
+    svc.SaveCustomer(new Customer { Id = id, Name = req.Name ?? "", Description = req.Description?.Trim() ?? "", Color = req.Color ?? "", Archived = req.Archived });
+    return Results.Ok();
+}).RequireAuthorization();
+
+api.MapDelete("/customers/{id:guid}", (Guid id, TaskService svc) => { svc.DeleteCustomer(id); return Results.Ok(); }).RequireAuthorization();
+
+api.MapGet("/customers/next-color", (TaskService svc) => new { color = svc.NextCustomerColor() }).RequireAuthorization();
+
 // ---------------- Projecten ----------------
 api.MapPost("/projects", (ProjectRequest req, HttpContext ctx, TaskService svc) =>
 {
-    var p = svc.SaveProject(new Project { Name = req.Name?.Trim() ?? "", Description = req.Description?.Trim() ?? "" }, Me(ctx).Id);
+    var p = svc.SaveProject(new Project { CustomerId = req.CustomerId, Name = req.Name?.Trim() ?? "", Description = req.Description?.Trim() ?? "" }, Me(ctx).Id);
     return Results.Ok(new { p.Id });
 }).RequireAuthorization();
 
 api.MapPut("/projects/{id:guid}", (Guid id, ProjectRequest req, HttpContext ctx, TaskService svc) =>
 {
     if (!svc.Data.Projects.Any(p => p.Id == id)) return Results.NotFound(new { error = "Project niet gevonden." });
-    svc.SaveProject(new Project { Id = id, Name = req.Name?.Trim() ?? "", Description = req.Description?.Trim() ?? "", Archived = req.Archived }, Me(ctx).Id);
+    svc.SaveProject(new Project { Id = id, CustomerId = req.CustomerId, Name = req.Name?.Trim() ?? "", Description = req.Description?.Trim() ?? "", Archived = req.Archived }, Me(ctx).Id);
     return Results.Ok();
 }).RequireAuthorization();
 
@@ -238,7 +260,8 @@ TaskItem BuildTask(Guid id, TaskRequest req)
     return new TaskItem
     {
         Id = id, ProjectId = req.ProjectId, Title = req.Title?.Trim() ?? "", Description = req.Description?.Trim() ?? "",
-        AssignedUserId = req.AssignedUserId, DueDate = due, Recurrence = r
+        AssignedUserId = req.AssignedUserId, DueDate = due, Recurrence = r,
+        EstimatedMinutes = TimeFormat.Parse(req.Estimated)
     };
 }
 
@@ -267,8 +290,39 @@ api.MapPost("/tasks/{id:guid}/complete", (Guid id, CompleteRequest req, HttpCont
 {
     var when = req.CompletedAt ?? Now();
     if (when > Now().AddMinutes(5)) throw new InvalidOperationException("De datum van gereedmelding ligt in de toekomst.");
-    var next = svc.CompleteTask(id, Me(ctx).Id, req.Note ?? "", when);
+    var next = svc.CompleteTask(id, Me(ctx).Id, req.Note ?? "", when, TimeFormat.Parse(req.Worked));
     return Results.Ok(new { next });
+}).RequireAuthorization();
+
+api.MapPut("/completions/{id:guid}/worked", (Guid id, WorkedRequest req, TaskService svc) =>
+{
+    svc.SetWorkedTime(id, TimeFormat.Parse(req.Worked));
+    return Results.Ok();
+}).RequireAuthorization();
+
+// ---------------- Urenoverzicht ----------------
+static (int Year, int Month) ParseMonth(string? month)
+{
+    if (month is { Length: 7 } && int.TryParse(month[..4], out int y) && int.TryParse(month[5..], out int m) && m is >= 1 and <= 12 && y is > 2000 and < 3000)
+        return (y, m);
+    throw new InvalidOperationException("Ongeldige maand.");
+}
+
+api.MapGet("/report", (string month, Guid? customer, TaskService svc) =>
+{
+    var (y, m) = ParseMonth(month);
+    var rows = svc.CompletionsInMonth(y, m, customer).Select(c => new ReportRowDto(
+        c.Id, c.CompletedAt, c.DueDate, c.CustomerId, svc.CustomerNameOf(c), svc.CustomerColorOf(c),
+        c.ProjectId, svc.ProjectNameOf(c), svc.TaskTitleOf(c), svc.UserName(c.CompletedBy),
+        c.EstimatedMinutes, c.WorkedMinutes, c.Note)).ToList();
+    return new { year = y, month = m, rows, months = svc.YearTotals(y, customer) };
+}).RequireAuthorization();
+
+api.MapGet("/report.csv", (string month, Guid? customer, TaskService svc) =>
+{
+    var (y, m) = ParseMonth(month);
+    var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(svc.MonthCsv(y, m, customer))).ToArray();
+    return Results.File(bytes, "text/csv; charset=utf-8", $"uren-{y}-{m:00}.csv");
 }).RequireAuthorization();
 
 api.MapPost("/tasks/{id:guid}/undo", (Guid id, TaskService svc) => { svc.UndoLastCompletion(id); return Results.Ok(); }).RequireAuthorization();

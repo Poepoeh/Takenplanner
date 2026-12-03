@@ -2,7 +2,7 @@
 rem Bouwt TakenPlanner op Windows. Vereist .NET 8 SDK en NSIS (https://nsis.sourceforge.io).
 setlocal
 cd /d "%~dp0"
-if "%VERSION%"=="" set VERSION=1.0.0
+if "%VERSION%"=="" set VERSION=1.1.0
 dotnet test tests\TakenPlanner.Tests -c Release || exit /b 1
 dotnet publish src\TakenPlanner -c Release -o publish -p:Version=%VERSION% -p:DebugType=none || exit /b 1
 if not exist dist mkdir dist

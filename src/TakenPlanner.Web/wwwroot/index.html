@@ -36,11 +36,13 @@
   <!-- Hoofdscherm -->
   <section id="appView" hidden>
     <header class="topbar">
-      <div class="brand"><span class="logo">✓</span> TakenPlanner</div>
+      <div class="brand"><span class="logo">✓</span> <span class="brand-text">TakenPlanner</span></div>
       <div class="counts" id="counts"></div>
+      <button id="reportBtn" class="report-btn" title="Urenoverzicht per maand">⏱ Uren</button>
       <div class="menu-wrap">
         <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false"><span id="meName"></span> ▾</button>
         <div class="menu" id="menu" hidden>
+          <button data-action="report">Urenoverzicht</button>
           <button data-action="password">Wachtwoord wijzigen</button>
           <button data-action="users" class="admin-only">Gebruikers beheren</button>
           <button data-action="logout">Afmelden</button>
@@ -50,17 +52,21 @@
 
     <div class="layout">
       <aside class="sidebar">
-        <div class="side-head"><h2>Projecten</h2><button class="small" id="newProjectBtn">+ Nieuw</button></div>
+        <div class="side-head"><h2>Klanten</h2><button class="small" id="newCustomerBtn">+ Klant</button></div>
         <ul id="projectList" class="project-list"></ul>
         <label class="check"><input type="checkbox" id="showArchived"> Toon gearchiveerde</label>
       </aside>
 
       <main class="main">
         <div class="project-head">
-          <select id="projectSelect" class="mobile-only" aria-label="Project"></select>
+          <select id="projectSelect" class="mobile-only" aria-label="Klant of project"></select>
+          <button class="small mobile-only" id="newCustomerBtnM">+ Klant</button>
+          <span class="chip" id="customerChip" hidden></span>
           <h1 id="projectTitle"></h1>
           <div class="project-actions" id="projectActions">
-            <button class="small" id="editProjectBtn">Wijzigen</button>
+            <button class="small" id="editProjectBtn">Project wijzigen</button>
+            <button class="small" id="editCustomerBtn">Klant wijzigen</button>
+            <button class="small" id="addProjectBtn">+ Project</button>
           </div>
         </div>
         <p class="project-desc" id="projectDesc"></p>
@@ -77,7 +83,7 @@
           <input type="search" id="search" placeholder="Zoeken…" aria-label="Zoeken">
         </div>
         <table class="tasks">
-          <thead><tr><th>Status</th><th>Datum</th><th>Taak</th><th class="col-project">Project</th><th>Voor</th><th>Herhaling</th><th></th></tr></thead>
+          <thead><tr><th>Status</th><th>Datum</th><th>Taak</th><th class="col-project">Klant / project</th><th>Voor</th><th>Herhaling</th><th>Tijd</th><th></th></tr></thead>
           <tbody id="taskBody"></tbody>
         </table>
         <p class="empty" id="emptyMsg" hidden>Geen taken gevonden.</p>
@@ -89,9 +95,33 @@
   <dialog id="projectDlg">
     <form method="dialog" class="dlg">
       <h2 class="dlg-title">Project</h2>
+      <label>Klant <select name="customerId" required></select></label>
       <label>Naam <input name="name" required maxlength="200"></label>
       <label>Omschrijving <textarea name="description" rows="3"></textarea></label>
       <label class="check edit-only"><input type="checkbox" name="archived"> Gearchiveerd (verbergen in de lijst)</label>
+      <p class="hint edit-only" data-field="info"></p>
+      <p class="error" hidden></p>
+      <div class="row-end">
+        <button type="button" class="danger edit-only" data-action="delete">Verwijderen</button>
+        <span class="spacer"></span>
+        <button type="button" data-action="cancel">Annuleren</button>
+        <button class="primary" value="ok">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="customerDlg">
+    <form method="dialog" class="dlg">
+      <h2 class="dlg-title">Klant</h2>
+      <label>Naam <input name="name" required maxlength="200"></label>
+      <label>Omschrijving / contactgegevens <textarea name="description" rows="3"></textarea></label>
+      <div class="field-label">Kleur <span class="hint">(de projecten van deze klant krijgen dezelfde kleur)</span></div>
+      <div class="color-row">
+        <span class="color-preview" data-field="preview"></span>
+        <div class="swatches" data-field="swatches"></div>
+        <label class="own-color">Eigen kleur <input type="color" name="color"></label>
+      </div>
+      <label class="check edit-only"><input type="checkbox" name="archived"> Gearchiveerd (klant en projecten verbergen)</label>
       <p class="hint edit-only" data-field="info"></p>
       <p class="error" hidden></p>
       <div class="row-end">
@@ -112,6 +142,7 @@
         <label>Project <select name="projectId" required></select></label>
         <label>Toegewezen aan <select name="assignedUserId"></select></label>
         <label><span data-field="dateLabel">Eerste datum</span> <input type="date" name="dueDate" required></label>
+        <label>Geschatte tijd per keer <input name="estimated" placeholder="bijv. 1:30 of 1,5" inputmode="decimal" autocomplete="off"></label>
         <label>Terugkeerpatroon
           <select name="type">
             <option value="None">Eenmalig</option>
@@ -147,10 +178,13 @@
       <p class="desc" data-field="description"></p>
       <dl class="facts">
         <dt>Status</dt><dd data-field="state"></dd>
+        <dt>Klant</dt><dd data-field="customer" class="cust-name"></dd>
         <dt>Project</dt><dd data-field="project"></dd>
         <dt>Toegewezen aan</dt><dd data-field="assigned"></dd>
         <dt>Datum</dt><dd data-field="due"></dd>
         <dt>Herhaling</dt><dd data-field="recurrence"></dd>
+        <dt>Geschatte tijd</dt><dd data-field="estimated"></dd>
+        <dt>Gewerkte tijd</dt><dd data-field="worked"></dd>
       </dl>
       <div class="row-end wrap">
         <button class="success" data-action="complete">✔ Gereed melden</button>
@@ -170,7 +204,11 @@
       <h2>Gereed melden</h2>
       <p class="strong" data-field="title"></p>
       <p class="hint" data-field="info"></p>
-      <label>Gereed op <input type="datetime-local" name="completedAt" required></label>
+      <div class="grid2">
+        <label>Gewerkte tijd <input name="worked" placeholder="bijv. 1:30" inputmode="decimal" autocomplete="off"></label>
+        <label>Gereed op <input type="datetime-local" name="completedAt" required></label>
+      </div>
+      <p class="hint" data-field="estimate"></p>
       <label>Opmerking <textarea name="note" rows="3"></textarea></label>
       <p class="hint" data-field="next"></p>
       <p class="error" hidden></p>
@@ -203,6 +241,39 @@
         <thead><tr><th>Inlognaam</th><th>Naam</th><th>Beheerder</th><th>Status</th><th></th></tr></thead>
         <tbody data-field="rows"></tbody>
       </table>
+      <p class="error" hidden></p>
+      <div class="row-end"><button data-action="close">Sluiten</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="reportDlg">
+    <div class="dlg xwide">
+      <div class="report-head">
+        <h2>Urenoverzicht</h2>
+        <label>Maand <input type="month" name="month"></label>
+        <label>Klant <select name="customer"></select></label>
+        <a class="button" data-field="csv" download>⬇ Download voor Excel</a>
+      </div>
+      <p class="hint">Gewerkte tijd telt op de dag van gereedmelding. Klik op een maand om die te bekijken.</p>
+      <h3>Per maand in <span data-field="year"></span></h3>
+      <div class="months" data-field="months"></div>
+      <h3 class="cap" data-field="monthName"></h3>
+      <div class="stats" data-field="totals"></div>
+      <p class="empty" data-field="empty" hidden>Geen gereedmeldingen in deze maand.</p>
+      <div class="report-detail">
+        <h3>Per klant en project</h3>
+        <table class="report">
+          <thead><tr><th>Klant / project</th><th class="num">Keer</th><th class="num">Geschat</th><th class="num">Gewerkt</th></tr></thead>
+          <tbody data-field="groups"></tbody>
+        </table>
+        <h3>Alle gereedmeldingen</h3>
+        <div class="table-scroll">
+          <table class="report">
+            <thead><tr><th>Datum</th><th>Klant</th><th>Project</th><th>Taak</th><th>Door</th><th class="num">Geschat</th><th class="num">Gewerkt</th></tr></thead>
+            <tbody data-field="rows"></tbody>
+          </table>
+        </div>
+      </div>
       <p class="error" hidden></p>
       <div class="row-end"><button data-action="close">Sluiten</button></div>
     </div>
