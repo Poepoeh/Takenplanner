@@ -9,7 +9,7 @@ public class ReportForm : Form
     private readonly TaskService _service;
     private readonly DateTimePicker _month = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "MMMM yyyy", ShowUpDown = true, Width = 170 };
     private readonly ComboBox _customer = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
-    private readonly Label _totals = new() { AutoSize = true, Font = new Font("Segoe UI Semibold", 11F), Margin = new Padding(3, 8, 3, 6) };
+    private readonly Label _totals = new() { AutoSize = true, Font = BrandFonts.Head(11F), Margin = new Padding(3, 8, 3, 6) };
     private readonly Panel _chart = new() { Dock = DockStyle.Fill, Height = 130, Margin = new Padding(3, 0, 3, 6) };
     private readonly DataGridView _groups = Grid();
     private readonly DataGridView _rows = Grid();
@@ -108,10 +108,10 @@ public class ReportForm : Form
             BorderStyle = BorderStyle.FixedSingle, CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize, EnableHeadersVisualStyles = false,
         };
-        g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10F);
-        g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(235, 240, 245);
-        g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 228, 247);
-        g.DefaultCellStyle.SelectionForeColor = Color.Black;
+        g.ColumnHeadersDefaultCellStyle.Font = BrandFonts.SemiBold(10F);
+        g.ColumnHeadersDefaultCellStyle.BackColor = Ui.HeaderBack;
+        g.DefaultCellStyle.SelectionBackColor = Ui.SelectionBack;
+        g.DefaultCellStyle.SelectionForeColor = Ui.Navy;
         g.RowTemplate.Height = 28;
         return g;
     }
@@ -147,7 +147,7 @@ public class ReportForm : Form
         if (list.Count > 0)
         {
             int i = _groups.Rows.Add("Totaal", "", list.Count, TimeFormat.Format(est), TimeFormat.Format(worked));
-            _groups.Rows[i].DefaultCellStyle.Font = new Font("Segoe UI Semibold", 10F);
+            _groups.Rows[i].DefaultCellStyle.Font = BrandFonts.SemiBold(10F);
         }
 
         _rows.Rows.Clear();
@@ -187,7 +187,7 @@ public class ReportForm : Form
         var a = ChartArea;
         int max = Math.Max(60, _year.Length == 0 ? 0 : _year.Max(t => Math.Max(t.WorkedMinutes, t.EstimatedMinutes)));
         int maxHours = (int)Math.Ceiling(max / 60.0);
-        using var small = new Font("Segoe UI", 8.5F);
+        using var small = BrandFonts.Regular(8.5F);
         using var grid = new Pen(Color.FromArgb(225, 228, 232));
         TextRenderer.DrawText(g, $"{maxHours} u", small, new Rectangle(0, a.Top - 6, 36, 14), Color.Gray, TextFormatFlags.Right);
         TextRenderer.DrawText(g, "0", small, new Rectangle(0, a.Bottom - 7, 36, 14), Color.Gray, TextFormatFlags.Right);
@@ -202,11 +202,11 @@ public class ReportForm : Form
             bool sel = t.Month == _month.Value.Month;
             float x = a.Left + i * slot;
             if (sel)
-                using (var hb = new SolidBrush(Color.FromArgb(232, 242, 250))) g.FillRectangle(hb, x, a.Top, slot, a.Height + 22);
+                using (var hb = new SolidBrush(Color.FromArgb(0xEE, 0xF3, 0xF9))) g.FillRectangle(hb, x, a.Top, slot, a.Height + 22);
             float bw = Math.Max(4, slot * 0.28f);
             float he = a.Height * t.EstimatedMinutes / (float)(maxHours * 60);
             float hw = a.Height * t.WorkedMinutes / (float)(maxHours * 60);
-            using (var eb = new SolidBrush(Color.FromArgb(190, 205, 220))) g.FillRectangle(eb, x + slot / 2 - bw - 1, a.Bottom - he, bw, he);
+            using (var eb = new SolidBrush(Ui.LightBlue)) g.FillRectangle(eb, x + slot / 2 - bw - 1, a.Bottom - he, bw, he);
             using (var wb = new SolidBrush(Ui.Accent)) g.FillRectangle(wb, x + slot / 2 + 1, a.Bottom - hw, bw, hw);
             TextRenderer.DrawText(g, monthNames[i], small, new Rectangle((int)x, a.Bottom + 3, (int)slot, 16),
                 sel ? Ui.Accent : Color.DimGray, TextFormatFlags.HorizontalCenter);
@@ -214,7 +214,7 @@ public class ReportForm : Form
                 TextRenderer.DrawText(g, TimeFormat.Format(t.WorkedMinutes), small, new Rectangle((int)x, (int)(a.Bottom - hw) - 15, (int)slot, 14),
                     Color.DimGray, TextFormatFlags.HorizontalCenter);
         }
-        using var legend = new Font("Segoe UI", 8.5F);
+        using var legend = BrandFonts.Regular(8.5F);
         TextRenderer.DrawText(g, $"{_month.Value.Year}:  ■ gewerkt   ■ geschat   (klik op een maand)", legend, new Point(a.Left + 4, 0), Color.Gray);
     }
 

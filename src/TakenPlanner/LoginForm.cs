@@ -19,13 +19,20 @@ public class LoginForm : Form
         var header = new Label
         {
             Text = Ui.AppName,
-            Font = new Font("Segoe UI Semibold", 18F),
+            Font = BrandFonts.Head(16F),
             ForeColor = Ui.Accent,
             AutoSize = true,
+            Anchor = AnchorStyles.None,
             Margin = new Padding(3, 0, 3, 12)
         };
 
         var grid = Ui.Grid();
+        var logo = Ui.Logo();
+        if (logo != null)
+        {
+            grid.Controls.Add(logo);
+            grid.SetColumnSpan(logo, 2);
+        }
         grid.Controls.Add(header);
         grid.SetColumnSpan(header, 2);
         Ui.AddRow(grid, "Gebruiker", _user);

@@ -5,8 +5,21 @@ namespace TakenPlanner;
 internal static class Ui
 {
     public const string AppName = "Servicekantoor Schoonmaak Taakplanner";
-    public static readonly Font BaseFont = new("Segoe UI", 10F);
-    public static readonly Color Accent = Color.FromArgb(0, 102, 153);
+    public static readonly Font BaseFont = BrandFonts.Regular(10F);
+
+    // Huisstijl Servicekantoor Schoonmaak
+    /// <summary>Fairclean-blauw #3366A1 (primaire kleur).</summary>
+    public static readonly Color Accent = Color.FromArgb(0x33, 0x66, 0xA1);
+    /// <summary>Lichtblauw #B5CBE4.</summary>
+    public static readonly Color LightBlue = Color.FromArgb(0xB5, 0xCB, 0xE4);
+    /// <summary>Marine #142B4A, voor tekst.</summary>
+    public static readonly Color Navy = Color.FromArgb(0x14, 0x2B, 0x4A);
+    /// <summary>Lichtgroen accent #93D58E.</summary>
+    public static readonly Color Green = Color.FromArgb(0x93, 0xD5, 0x8E);
+    /// <summary>Achtergrond van kolomkoppen.</summary>
+    public static readonly Color HeaderBack = Color.FromArgb(0xE8, 0xEE, 0xF7);
+    /// <summary>Achtergrond van een geselecteerde regel (lichte tint van lichtblauw).</summary>
+    public static readonly Color SelectionBack = Color.FromArgb(0xD3, 0xE0, 0xF0);
     public static readonly Color OverdueBack = Color.FromArgb(253, 226, 226);
     public static readonly Color TodayBack = Color.FromArgb(255, 243, 205);
     public static readonly Color ClosedFore = Color.Gray;
@@ -41,6 +54,39 @@ internal static class Ui
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.Left);
         }
         e.DrawFocusRectangle();
+    }
+
+    /// <summary>Het stempel-logo van Servicekantoor Schoonmaak (96 punten, meegeschaald met de schermresolutie), of null.</summary>
+    public static PictureBox? Logo()
+    {
+        try
+        {
+            using var stream = typeof(Ui).Assembly.GetManifestResourceStream("TakenPlanner.Assets.logo-stempel@2x.png");
+            if (stream == null) return null;
+            using var source = Image.FromStream(stream);
+            float scale;
+            using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
+            int size = Math.Max(48, (int)Math.Round(96 * scale));
+            var bmp = new Bitmap(size, size);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                g.DrawImage(source, 0, 0, size, size);
+            }
+            return new PictureBox
+            {
+                Image = bmp,
+                SizeMode = PictureBoxSizeMode.AutoSize,
+                Anchor = AnchorStyles.None,
+                Margin = new Padding(3, 0, 3, 8),
+                AccessibleName = "Servicekantoor Schoonmaak",
+            };
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public static void Error(string msg) =>

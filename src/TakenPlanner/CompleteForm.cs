@@ -21,7 +21,7 @@ public class CompleteForm : Form
         _when.MaxDate = DateTime.Now.AddMinutes(5);
 
         var grid = Ui.Grid();
-        var title = new Label { Text = t.Title, AutoSize = true, Font = new Font("Segoe UI Semibold", 12F), MaximumSize = new Size(500, 0), Margin = new Padding(3, 0, 3, 8) };
+        var title = new Label { Text = t.Title, AutoSize = true, Font = BrandFonts.SemiBold(12F), MaximumSize = new Size(500, 0), Margin = new Padding(3, 0, 3, 8) };
         grid.Controls.Add(title);
         grid.SetColumnSpan(title, 2);
         Ui.AddRow(grid, "Klant / project", new Label { Text = customerProject, AutoSize = true });

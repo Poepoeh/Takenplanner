@@ -68,6 +68,7 @@ Section "${DISPLAYNAME} (vereist)" SecMain
   SetOutPath "$INSTDIR"
   File "..\publish\TakenPlanner.exe"
   File "LICENSE-nl.txt"
+  File "LICENSE-lettertypen.txt"
 
   ; Gedeelde gegevensmap waarin alle Windows-gebruikers van deze pc mogen schrijven (Users = S-1-5-32-545)
   SetShellVarContext all
@@ -111,6 +112,7 @@ Section "Uninstall"
   SetShellVarContext all
   Delete "$INSTDIR\TakenPlanner.exe"
   Delete "$INSTDIR\LICENSE-nl.txt"
+  Delete "$INSTDIR\LICENSE-lettertypen.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir  "$INSTDIR"
   Delete "$SMPROGRAMS\${DISPLAYNAME}.lnk"

@@ -1,14 +1,30 @@
+/* Huisstijl Servicekantoor Schoonmaak: Fairclean-blauw #3366A1, lichtblauw #B5CBE4, marine #142B4A, lichtgroen #93D58E.
+   Lettertypen (lokaal meegeleverd, SIL Open Font License): Plus Jakarta Sans voor koppen en logo, Inter voor tekst. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/Inter-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/Inter-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/Inter-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/Inter-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/PlusJakartaSans-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/PlusJakartaSans-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/PlusJakartaSans-ExtraBold.woff2") format("woff2"); }
+
 :root {
-  --bg: #f4f6f8; --surface: #ffffff; --surface2: #eef2f6; --text: #1d2733; --muted: #5d6b7a; --border: #d6dde4;
-  --accent: #006699; --accent-text: #ffffff; --success: #2e7d32; --danger: #c62828;
+  --font-text: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-head: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+  --blauw: #3366A1; --lichtblauw: #B5CBE4; --marine: #142B4A; --groen: #93D58E;
+  --bg: #f2f6fb; --surface: #ffffff; --surface2: #e8eef7; --text: #142B4A; --muted: #4a5a72; --border: #d7e1ee;
+  --accent: #3366A1; --accent-text: #ffffff; --success: #2e7d32; --danger: #c62828;
+  --cta: #93D58E; --cta-text: #142B4A; --vink: #93D58E;
+  --topbar-bg: #3366A1; --topbar-text: #ffffff; --topbar-muted: #dce7f4;
   --overdue-bg: #fde2e2; --overdue: #b71c1c; --today-bg: #fff3cd; --today: #8a6100; --closed: #8a96a3;
-  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  --shadow: 0 1px 3px rgba(20,43,74,.08), 0 4px 16px rgba(20,43,74,.06);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12171d; --surface: #1b222a; --surface2: #232c36; --text: #e5eaf0; --muted: #9aa7b4; --border: #33404d;
-    --accent: #3fa6dd; --accent-text: #0b1218; --success: #4caf50; --danger: #ef5350;
+    --bg: #0d1a2c; --surface: #14253b; --surface2: #1b3050; --text: #e8eef7; --muted: #a9b9cf; --border: #24395a;
+    --accent: #B5CBE4; --accent-text: #142B4A; --success: #93D58E; --danger: #ef5350;
+    --topbar-bg: #14253b; --topbar-text: #e8eef7; --topbar-muted: #a9b9cf;
     --overdue-bg: #3d1f22; --overdue: #ff8a80; --today-bg: #3a3218; --today: #ffd54f; --closed: #6c7884;
     --shadow: 0 1px 3px rgba(0,0,0,.4);
     color-scheme: dark;
@@ -17,10 +33,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
-body { font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--text); }
-h1 { font-size: 1.35rem; margin: 0; }
-h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
-h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+body { font: 15px/1.45 var(--font-text); background: var(--bg); color: var(--text); }
+h1, h2, h3 { font-family: var(--font-head); letter-spacing: -.01em; }
+h1 { font-size: 1.35rem; margin: 0; font-weight: 800; }
+h2 { font-size: 1.1rem; margin: 0 0 .75rem; font-weight: 700; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; font-weight: 700; }
 code { background: var(--surface2); padding: 0 .3em; border-radius: 4px; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -34,7 +51,7 @@ button {
 }
 button:hover { background: var(--surface2); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-button.success { background: var(--success); border-color: var(--success); color: #fff; font-weight: 600; }
+button.success { background: var(--cta); border-color: var(--cta); color: var(--cta-text); font-weight: 600; }
 button.danger { color: var(--danger); border-color: var(--danger); }
 button.primary:hover, button.success:hover { filter: brightness(1.08); }
 button.small { padding: .25rem .6rem; font-size: .875rem; }
@@ -46,13 +63,18 @@ label > input, label > select, label > textarea { margin-top: .2rem; color: var(
 label.check, label.radio { display: flex; gap: .45rem; align-items: center; color: var(--text); margin: 0; }
 label.radio { margin-bottom: .4rem; }
 
-.brand { font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: .5rem; color: var(--accent); }
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.stempel-tekst { font-family: var(--font-head); }
+.vink { stroke: var(--vink); }
+.brand { font-family: var(--font-head); font-weight: 800; font-size: 1.1rem; letter-spacing: -.01em; display: flex; align-items: center; gap: .55rem; color: var(--accent); }
+.brand-sub { font-weight: 500; }
 .brand.big { font-size: 1.6rem; margin-bottom: 1.25rem; justify-content: center; }
-.brand.big { flex-direction: column; gap: .6rem; }
-.brand.big .brand-name { text-align: center; line-height: 1.25; }
-.logo { flex-shrink: 0; }
+.brand.big { flex-direction: column; gap: .75rem; }
+.brand.big .brand-name { text-align: center; line-height: 1.2; }
+.brand.big .brand-sub { display: block; font-size: .62em; letter-spacing: 0; }
+.logo-stempel { width: 112px; height: 112px; color: var(--accent); }
+.logo { flex-shrink: 0; width: 1.75em; height: 1.75em; color: var(--topbar-text); }
 .brand-text { white-space: nowrap; }
-.logo { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; background: var(--accent); color: var(--accent-text); border-radius: 22%; font-size: .9em; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
 .center-view { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
 .login-card { width: 100%; max-width: 380px; padding: 2rem 1.75rem; }
@@ -61,13 +83,20 @@ label.radio { margin-bottom: .4rem; }
 .hint { color: var(--muted); font-size: .875rem; }
 .strong { font-weight: 600; font-size: 1.05rem; margin: 0 0 .25rem; }
 
-.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: .6rem 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
-.counts { flex: 1; text-align: right; color: var(--muted); font-size: .9rem; }
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: .6rem 16px; background: var(--topbar-bg); color: var(--topbar-text); border-bottom: 3px solid var(--groen); }
+.topbar .brand { color: var(--topbar-text); }
+.topbar .logo { --vink: var(--topbar-bg); }
+.topbar button { background: transparent; color: var(--topbar-text); border-color: color-mix(in srgb, var(--topbar-text) 45%, transparent); }
+.topbar button:hover { background: color-mix(in srgb, var(--topbar-text) 14%, transparent); }
+.topbar button:focus-visible { outline-color: var(--groen); }
+.topbar .menu button { color: var(--text); border: 0; }
+.topbar .menu button:hover { background: var(--surface2); }
+.counts { flex: 1; text-align: right; color: var(--topbar-muted); font-size: .9rem; }
 .counts { white-space: nowrap; }
-.counts .late { color: var(--overdue); font-weight: 600; }
+.counts .late { color: #b71c1c; background: #fde2e2; font-weight: 600; padding: .05rem .45rem; border-radius: 999px; }
 .menu-wrap { position: relative; }
 .menu-btn { font-weight: 600; }
-.menu { position: absolute; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); min-width: 210px; padding: .3rem; z-index: 10; }
+.menu { color: var(--text); position: absolute; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); min-width: 210px; padding: .3rem; z-index: 10; }
 .menu button { display: block; width: 100%; text-align: left; border: 0; }
 
 .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 54px); }
@@ -108,7 +137,7 @@ tr.Closed td { color: var(--closed); }
 .task-sub { color: var(--muted); font-size: .85rem; }
 .task-prev { color: var(--muted); font-size: .8rem; margin-top: .1rem; }
 button.complete-btn { background: transparent; border: 1.5px solid var(--success); color: var(--success); font-weight: 600; }
-button.complete-btn:hover { background: var(--success); color: #fff; }
+button.complete-btn:hover { background: var(--success); color: var(--surface); }
 td.act { text-align: right; width: 1%; }
 .empty { text-align: center; color: var(--muted); padding: 2rem; }
 
@@ -225,7 +254,7 @@ a.button:hover { background: var(--surface2); }
 h3.cap::first-letter { text-transform: uppercase; }
 .stats { display: flex; gap: .8rem; flex-wrap: wrap; }
 .stat { flex: 1; min-width: 130px; background: var(--surface2); border-radius: 10px; padding: .6rem .9rem; display: flex; flex-direction: column; }
-.stat-v { font-size: 1.5rem; font-weight: 700; }
+.stat-v { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; color: var(--accent); }
 .stat-l { color: var(--muted); font-size: .85rem; }
 table.report { width: 100%; border-collapse: collapse; font-size: .9rem; }
 table.report th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: .4rem .5rem; border-bottom: 1px solid var(--border); }
@@ -253,3 +282,4 @@ tr.g-proj td:first-child { padding-left: 1.8rem; box-shadow: inset 3px 0 0 var(-
   .project-head .mobile-only { width: auto; }
   #projectSelect { flex: 1 1 100%; }
 }
+table.tasks, table.report, .stat-v, .m-hours { font-variant-numeric: tabular-nums; }
