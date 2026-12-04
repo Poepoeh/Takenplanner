@@ -103,6 +103,14 @@ git push origin v1.1.1
 
 Of via **Actions → Release → Run workflow**. De downloads verschijnen onder **Releases**.
 
+## Huisstijl
+
+De app volgt de huisstijl van Servicekantoor Schoonmaak: het stempel-logo (concept B), Fairclean-blauw
+`#3366A1`, lichtblauw `#B5CBE4`, marine `#142B4A` voor tekst en lichtgroen `#93D58E` als accent.
+Koppen gebruiken **Plus Jakarta Sans**, tekst **Inter**. Beide lettertypen worden met de app meegeleverd
+(`src/TakenPlanner/Fonts`, `src/TakenPlanner.Web/wwwroot/fonts`), dus er hoeft niets op de pc
+geïnstalleerd te worden en de online versie laadt niets van Google. Licentie: SIL Open Font License 1.1.
+
 ## Zelf bouwen
 
 Op Windows: installeer de .NET 8 SDK en NSIS, en voer `build.cmd` uit.

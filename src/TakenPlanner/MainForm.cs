@@ -9,7 +9,7 @@ public class MainForm : Form
     private User _me;
     public bool LogoutRequested { get; private set; }
 
-    private static readonly Font BoldFont = new("Segoe UI", 10F, FontStyle.Bold);
+    private static readonly Font BoldFont = BrandFonts.Regular(10F, FontStyle.Bold);
     private const string AllKey = "all";
 
     private readonly TreeView _projects = new()
@@ -26,7 +26,7 @@ public class MainForm : Form
     private readonly TextBox _search = new() { Width = 180, PlaceholderText = "Zoeken…" };
     private readonly DataGridView _tasks = MakeGrid();
     private readonly DataGridView _history = MakeGrid();
-    private readonly Label _historyTitle = new() { Text = "Geschiedenis", AutoSize = true, Font = new Font("Segoe UI Semibold", 10F), Margin = new Padding(3, 6, 3, 3) };
+    private readonly Label _historyTitle = new() { Text = "Geschiedenis", AutoSize = true, Font = BrandFonts.SemiBold(10F), Margin = new Padding(3, 6, 3, 3) };
     private readonly ToolStripStatusLabel _statusUser = new();
     private readonly ToolStripStatusLabel _statusCounts = new() { Spring = true, TextAlign = ContentAlignment.MiddleRight };
     private readonly Button _btnComplete = new() { Text = "✔  Gereed melden", AutoSize = true, MinimumSize = new Size(150, 34) };
@@ -95,10 +95,10 @@ public class MainForm : Form
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
             EnableHeadersVisualStyles = false,
         };
-        g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10F);
-        g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(235, 240, 245);
-        g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 228, 247);
-        g.DefaultCellStyle.SelectionForeColor = Color.Black;
+        g.ColumnHeadersDefaultCellStyle.Font = BrandFonts.SemiBold(10F);
+        g.ColumnHeadersDefaultCellStyle.BackColor = Ui.HeaderBack;
+        g.DefaultCellStyle.SelectionBackColor = Ui.SelectionBack;
+        g.DefaultCellStyle.SelectionForeColor = Ui.Navy;
         g.RowTemplate.Height = 30;
         return g;
     }
@@ -162,17 +162,17 @@ public class MainForm : Form
         left.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        left.Controls.Add(new Label { Text = "Klanten en projecten", AutoSize = true, Font = new Font("Segoe UI Semibold", 12F), ForeColor = Ui.Accent, Margin = new Padding(3, 0, 3, 6) });
+        left.Controls.Add(new Label { Text = "Klanten en projecten", AutoSize = true, Font = BrandFonts.Head(12F), ForeColor = Ui.Accent, Margin = new Padding(3, 0, 3, 6) });
         left.Controls.Add(_projects);
         left.Controls.Add(_showArchived);
         left.Controls.Add(projButtons);
 
         // Rechterkant: taken
         var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Margin = new Padding(0, 0, 0, 6) };
-        _btnComplete.BackColor = Color.FromArgb(46, 125, 50);
-        _btnComplete.ForeColor = Color.White;
+        _btnComplete.BackColor = Ui.Green;
+        _btnComplete.ForeColor = Ui.Navy;
         _btnComplete.FlatStyle = FlatStyle.Flat;
-        _btnComplete.Font = new Font("Segoe UI Semibold", 10F);
+        _btnComplete.Font = BrandFonts.SemiBold(10F);
         _btnComplete.Click += (_, _) => CompleteSelected();
         toolbar.Controls.Add(_btnComplete);
         toolbar.Controls.Add(MakeButton("+ Nieuwe taak", NewTask));

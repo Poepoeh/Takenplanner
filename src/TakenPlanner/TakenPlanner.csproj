@@ -23,6 +23,11 @@
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Huisstijl: lettertypen (SIL Open Font License) en logo, ingebakken in de app -->
+    <EmbeddedResource Include="Fonts\*.ttf" LogicalName="TakenPlanner.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\logo-stempel@2x.png" LogicalName="TakenPlanner.Assets.logo-stempel@2x.png" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\TakenPlanner.Core\TakenPlanner.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -4,15 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Servicekantoor Schoonmaak Taakplanner</title>
-  <link rel="icon" href="favicon.ico">
+  <meta name="theme-color" content="#3366A1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/PlusJakartaSans-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
+  <!-- Logo Servicekantoor Schoonmaak (concept B, Stempel) -->
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="stempel-ring" d="M32 9.6a22.4 22.4 0 1 1 0 44.8a22.4 22.4 0 1 1 0-44.8"/>
+      <symbol id="stempel" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <circle cx="32" cy="32" r="18.6" fill="currentColor"/>
+        <text class="stempel-tekst" font-size="5.5" font-weight="800" fill="currentColor" letter-spacing=".5"><textPath href="#stempel-ring" textLength="134" lengthAdjust="spacing">SERVICEKANTOOR · SCHOONMAAK ·</textPath></text>
+        <path d="M25 32.4l5.2 5.2 9.4-10.4" class="vink" stroke="#93D58E" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="stempel-klein" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="29" fill="currentColor"/>
+        <path d="M20 33l8 8 16-17" class="vink" stroke="#93D58E" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
   <!-- Aanmelden -->
   <section id="loginView" class="center-view" hidden>
     <form id="loginForm" class="card login-card" autocomplete="on">
-      <div class="brand big"><span class="logo">✓</span> <span class="brand-name">Servicekantoor Schoonmaak Taakplanner</span></div>
+      <div class="brand big"><svg class="logo-stempel" role="img" aria-label="Servicekantoor Schoonmaak"><use href="#stempel"/></svg> <span class="brand-name"><span class="brand-sub">Servicekantoor Schoonmaak</span> Taakplanner</span></div>
       <label>Inlognaam <input name="userName" autocomplete="username" required autofocus></label>
       <label>Wachtwoord <input name="password" type="password" autocomplete="current-password" required></label>
       <p class="error" id="loginError" hidden></p>
@@ -23,7 +44,7 @@
   <!-- Verplicht eigen wachtwoord kiezen -->
   <section id="firstPwView" class="center-view" hidden>
     <form id="firstPwForm" class="card login-card">
-      <div class="brand big"><span class="logo">✓</span> <span class="brand-name">Servicekantoor Schoonmaak Taakplanner</span></div>
+      <div class="brand big"><svg class="logo-stempel" role="img" aria-label="Servicekantoor Schoonmaak"><use href="#stempel"/></svg> <span class="brand-name"><span class="brand-sub">Servicekantoor Schoonmaak</span> Taakplanner</span></div>
       <p>Welkom <strong id="firstPwName"></strong>. Dit is uw eerste aanmelding (of uw wachtwoord is gereset). Kies een eigen wachtwoord.</p>
       <label>Nieuw wachtwoord <input name="new1" type="password" autocomplete="new-password" minlength="6" required></label>
       <label>Herhaal nieuw wachtwoord <input name="new2" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -36,7 +57,7 @@
   <!-- Hoofdscherm -->
   <section id="appView" hidden>
     <header class="topbar">
-      <div class="brand"><span class="logo">✓</span> <span class="brand-text">Servicekantoor Schoonmaak Taakplanner</span></div>
+      <div class="brand"><svg class="logo" aria-hidden="true" focusable="false"><use href="#stempel-klein"/></svg> <span class="brand-text"><span class="brand-sub">Servicekantoor Schoonmaak</span> Taakplanner</span></div>
       <div class="counts" id="counts"></div>
       <button id="reportBtn" class="report-btn" title="Urenoverzicht per maand">⏱ Uren</button>
       <div class="menu-wrap">
